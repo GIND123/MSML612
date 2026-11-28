@@ -29,6 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from gen_hard_sudoku import CELLS, canon, count_solutions, random_solution  # noqa: E402
+from gen_hard_sudoku import make_one as make_minimal  # noqa: E402
 
 
 def make_one(seed, clues):
@@ -58,7 +59,10 @@ def make_one(seed, clues):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clues", type=int, required=True, help="givens per puzzle, e.g. 30")
+    ap.add_argument("--clues", type=int, default=0, help="givens per puzzle, e.g. 30")
+    ap.add_argument("--minimal", action="store_true",
+                    help="generate minimal puzzles instead, as the project's own test set is "
+                         "built; clue count then falls where it falls and is reported")
     ap.add_argument("--n", type=int, default=1000, help="puzzles to produce")
     ap.add_argument("--out", required=True)
     ap.add_argument("--split", default="test", help="file prefix, e.g. test -> test_puz.npy")
@@ -67,8 +71,12 @@ def main():
     ap.add_argument("--train_sol", default="", help="training solutions to check against")
     a = ap.parse_args()
 
-    if not 17 <= a.clues <= 60:
+    if a.minimal == bool(a.clues):
+        raise SystemExit("pass either --clues N or --minimal, not both and not neither")
+    if a.clues and not 17 <= a.clues <= 60:
         raise SystemExit("--clues outside the sensible range 17-60")
+
+    worker = make_minimal if a.minimal else partial(make_one, clues=a.clues)
 
     t0 = time.time()
     got, seed, batch = [], a.seed0, max(a.n, 64)
@@ -76,7 +84,7 @@ def main():
         while len(got) < a.n:
             seeds = range(seed, seed + batch)
             seed += batch
-            for r in pool.map(partial(make_one, clues=a.clues), seeds, chunksize=4):
+            for r in pool.map(worker, seeds, chunksize=4):
                 if r is not None:
                     got.append(r)
             print(f"  {len(got)}/{a.n} after {time.time() - t0:.0f}s", flush=True)
@@ -86,7 +94,11 @@ def main():
     S = np.stack([s for _, s in got]).astype(np.uint8)
 
     counts = (P > 0).sum(1)
-    assert counts.min() == counts.max() == a.clues, f"clue counts drifted: {sorted(set(counts))}"
+    if a.minimal:
+        hist = {int(c): int((counts == c).sum()) for c in sorted(set(counts))}
+        print(f"clues: min={counts.min()} max={counts.max()} mean={counts.mean():.1f}  {hist}")
+    else:
+        assert counts.min() == counts.max() == a.clues, f"clue counts drifted: {sorted(set(counts))}"
 
     # every puzzle must still admit exactly one solution
     bad = sum(count_solutions(P[i], 2) != 1 for i in range(0, len(P), 25))
@@ -105,7 +117,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     np.save(os.path.join(a.out, f"{a.split}_puz.npy"), P)
     np.save(os.path.join(a.out, f"{a.split}_sol.npy"), S)
-    print(f"saved {P.shape} puzzles at {a.clues} clues to {a.out} in {time.time() - t0:.0f}s")
+    print(f"saved {P.shape} puzzles to {a.out} in {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
