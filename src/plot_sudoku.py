@@ -16,7 +16,7 @@ OUT = os.environ.get("OUT", "figures")
 os.makedirs(OUT, exist_ok=True)
 
 # classical baselines, measured on this exact test set by sudoku_compare.py
-CLASSICAL = {"constraint propagation": 0.0300, "greedy MRV": 0.0590}
+CLASSICAL = {"constraint propagation": 0.4290, "greedy MRV": 0.0590}
 
 
 def cfg_label(a):

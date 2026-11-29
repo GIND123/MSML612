@@ -27,7 +27,7 @@ hand-written, the primary benchmark generated rather than downloaded.
 > | contribution | status |
 > |---|---|
 > | **The standard split is saturated.** Plain constraint propagation solves **1000/1000** of the SATNet test set, so published accuracies on it (SATNet 98.3%) sit *below* a trivial non-learned baseline. | Checkable in seconds; invalidates the benchmark, not the models |
-> | **A hard replacement benchmark**, 100k/1k, 21–28 clues, uniqueness re-verified after every cell removal, train/test leakage checked up to digit relabelling | Propagation solves 3.0% of it |
+> | **A hard replacement benchmark**, 100k/1k, 21–28 clues, uniqueness re-verified after every cell removal, train/test leakage checked up to digit relabelling | Propagation solves 42.9% of it |
 > | **Classical solver baselines** measured on our own test set | R-MDM compares only against neural baselines |
 > | **Independent reproduction** that recursion substitutes for parameters, at two separate training budgets | Confirms R-MDM |
 > | ~~**Input injection** — re-adding the token embedding at every recursion~~ | **Retracted.** Worth **+0.05** in a matched test (§2b). The +5.60 previously claimed here was a batch-size artefact. |
@@ -67,7 +67,7 @@ randomised backtracking fill of an empty grid, reaching the full ≈6.7×10²¹ 
 
 | method | params | 1 pass | best | n | per-seed |
 |---|---|---|---|---|---|
-| constraint propagation (no search) | – | – | **3.00%** | – | measured |
+| constraint propagation (no search) | – | – | **42.90%** | – | measured |
 | greedy MRV, one sweep | – | – | 5.90% | – | measured |
 | autoregressive prefix-LM ¹ | 2.4M | – | 0.15% | 2 | 0.3, 0.0 |
 | direct recurrent classifier ¹ | 212k | 10.5% | 31.00% | 4 | 6.6, 21.4, 40.9, 55.1 |
@@ -163,17 +163,65 @@ inside each:
 | batch 256, 120k steps | 94.50% (n=1) | **99.70%** (n=2) | **+5.20** at 30× fewer params |
 | batch 64, 110k steps, injection off both sides | 83.40% (n=1) | **94.10%** (n=2) | **+10.70** at 30× fewer params |
 
+### The state of the art, measured on our benchmark
+
+[NCM](https://arxiv.org/abs/2610.14162) (Kumbong, Khare et al., 2026) reaches a
+board in 12 function evaluations by generating a learned coarse-to-fine hierarchy
+of discrete codes rather than by adding depth. Its Sudoku checkpoints are
+published, so unlike R-MDM it can be *measured* here instead of cited.
+
+| system | params | passes | board accuracy |
+|---|---|---|---|
+| **this work** | **212k** | 61 | **99.70%** |
+| constraint propagation, corrected | – | – | 42.90% |
+| NCM `sudoku-hard`, published checkpoint | 25M | 12 | **30.40%** |
+| greedy MRV | – | – | 5.90% |
+
+All four on the same 1,000 puzzles. The harness is in [`ncm/`](ncm/), and it
+verifies the published export against its own fixtures before scoring anything.
+
+**This is not a claim to beat NCM.** Their checkpoints were trained on 30–40 clue
+puzzles and ours carry 21–28, so they are evaluated well outside their training
+distribution, at 25M parameters against our 212k. The reading that survives is
+narrower and more useful: a published state-of-the-art model scores *below a
+correct classical solver* on this benchmark, which is the strongest evidence we
+have that the benchmark is hard rather than merely unfamiliar.
+
+One architectural difference is worth noting. NCM overwrote a given clue on
+**0.9%** of puzzles; ours cannot, because clue positions are excluded from the
+set the decoder may fill.
+
 ### Margin over every measured baseline
 
 | beaten | their score | ours | margin |
 |---|---|---|---|
-| constraint propagation (no search) | 3.00% | 99.70% | **33×** |
+| constraint propagation (no search) | 42.90% | 99.70% | **2.3×** |
 | greedy MRV | 5.90% | 99.70% | **17×** |
 | feed-forward diffusion, 37.9M params | 88.90% | 99.70% | **+10.80 pts, 180× fewer params** |
 | feed-forward, 32 distinct layers, 6.34M | 94.50% | 99.70% | **+5.20 pts, 30× fewer params** |
 
 Every baseline in this table was **measured on our own test set**, not cited, and
 every neural row was trained at **batch 256**, the same budget as the 99.70%.
+
+#### A correction to the classical baseline
+
+An earlier version of this table put constraint propagation at **3.00%** and the
+margin over it at **33×**. That number was wrong, and the fault was ours.
+
+Our propagation routine applied every hidden single it found against a single
+candidate set. After the first write that set is stale, so the sweep could place
+two of a digit in one unit; the next `candidates()` call then reported the
+contradiction and the solver returned `None`, which the caller scored as a
+failure. On this test set that happened on **875 of 1,000 puzzles**.
+
+Fixed to commit one hidden single per sweep, the same routine solves **429/1000
+= 42.90%**, and the margin is **2.3×** rather than 33×. The corrected solver
+writes no cell that disagrees with the solution, repeats no digit in any unit
+and overwrites no given clue anywhere in the test set. Two independent
+implementations agree on 42.90%.
+
+The saturation finding is unaffected — a strictly stronger solver still finishes
+the SATNet split it already solved completely — and no neural number moves.
 
 **Deliberately excluded:** our autoregressive prefix-LM (0.15%) and direct
 recurrent classifier (31.00%). Both are **our** reimplementations of other
@@ -285,7 +333,7 @@ refinement the method is built around, made visible rather than asserted.
 ![difficulty](figures/sud_fig7_difficulty.png)
 
 Accuracy against puzzle difficulty, with sample size per point. **The curve is
-flat at 99–100% across the whole 22–27 clue range**, against 3.0% for constraint
+flat at 99–100% across the whole 22–27 clue range**, against 42.9% for constraint
 propagation on the same set. Two things follow, and the second is a limitation:
 the model is uniformly strong across the difficulty range this benchmark spans,
 and **the benchmark does not stress it** — we would need 17–21 clue puzzles, where
@@ -294,7 +342,7 @@ minimal-puzzle generation gets sharply more expensive, to find where it breaks.
 ![saturation](figures/sud_fig8_saturation.png)
 
 Why the benchmark was generated rather than downloaded: search-free constraint
-propagation solves **100%** of the standard SATNet split and **3%** of ours.
+propagation solves **100%** of the standard SATNet split and **43%** of ours.
 
 ## 6. The instructive failure: low loss, no capability
 
@@ -1179,9 +1227,14 @@ clearly fails:
 | clues | constraint propagation alone |
 |---|---|
 | 36 (the SATNet split) | **100.0%** |
-| 30 | **27.5%** |
-| 26 | **4.2%** |
-| 22 | **3.3%** |
+| 30 | 27.5% ⚠ |
+| 26 | 4.2% ⚠ |
+| 22 | 3.3% ⚠ |
+
+> **⚠ These three rows were measured before the propagation fix below and have
+> not been re-measured**, because the stripped sets they use were not kept.
+> They understate the classical solver by roughly the same factor the headline
+> number did, so read them as a lower bound rather than as a measurement.
 
 The models were trained on 31–42 clues, so all three harder sets are also out of
 distribution: this measures whether they learned Sudoku or learned a clue

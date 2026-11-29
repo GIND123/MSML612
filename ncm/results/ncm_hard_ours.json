@@ -1,0 +1,64 @@
+{
+  "task": "sudoku-hard",
+  "repo": "mrfakename/ncm-webgpu-weights",
+  "device": "CPUExecutionProvider",
+  "data": "data/sudoku_hard",
+  "split": "test",
+  "n": 1000,
+  "nfe": 12,
+  "levels": [
+    1,
+    2,
+    4,
+    6,
+    9,
+    13,
+    18,
+    26,
+    37,
+    50,
+    67,
+    89
+  ],
+  "board_accuracy": 0.304,
+  "legal_rate": 0.304,
+  "clue_consistent_rate": 0.991,
+  "clues_min": 21,
+  "clues_max": 28,
+  "clues_mean": 24.318,
+  "by_clue": {
+    "21": {
+      "n": 3,
+      "board": 2
+    },
+    "22": {
+      "n": 43,
+      "board": 8
+    },
+    "23": {
+      "n": 181,
+      "board": 51
+    },
+    "24": {
+      "n": 345,
+      "board": 107
+    },
+    "25": {
+      "n": 282,
+      "board": 95
+    },
+    "26": {
+      "n": 127,
+      "board": 38
+    },
+    "27": {
+      "n": 18,
+      "board": 3
+    },
+    "28": {
+      "n": 1,
+      "board": 0
+    }
+  },
+  "seconds": 398.8263964653015
+}

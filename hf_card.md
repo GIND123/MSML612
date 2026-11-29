@@ -31,7 +31,7 @@ digit relabelling. Metric: board accuracy, all 81 cells correct.
 
 | method | params | 1 pass | best |
 |---|---|---|---|
-| constraint propagation (no search) | – | – | 3.00% |
+| constraint propagation (no search) | – | – | 42.90% |
 | greedy MRV | – | – | 5.90% |
 | autoregressive prefix-LM | 2.4M | – | 0.30% |
 | direct recurrent classifier* | 212k | 10.5% | 31.00% |
