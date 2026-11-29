@@ -63,12 +63,20 @@ def ncm_by_clue(path):
 
 
 def ours_by_clue(path):
-    """{clue count: (accuracy %, n)} from the project's own by-clue result."""
-    if not os.path.exists(path):
+    """{clue count: (accuracy %, n)} for our model.
+
+    Accepts either an eval_ours.py result, which carries counts per stratum and
+    is measured on whichever boards it was run over, or the project's own
+    figures/sud_by_clue.json, which stores percentages and counts separately.
+    """
+    if not path or not os.path.exists(path):
         return {}
     d = json.load(open(path))
+    by = d.get("by_clue", {})
+    if by and isinstance(next(iter(by.values())), dict):
+        return {int(k): (100.0 * v["board"] / v["n"], v["n"]) for k, v in by.items() if v["n"]}
     n = d.get("n_by_clue", {})
-    return {int(k): (float(v), int(n.get(k, 0))) for k, v in d["by_clue"].items()}
+    return {int(k): (float(v), int(n.get(k, 0))) for k, v in by.items()}
 
 
 def thin(pts):
