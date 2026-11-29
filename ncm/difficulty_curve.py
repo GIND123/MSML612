@@ -100,8 +100,9 @@ def draw(series, out, same_set):
     ax.set_ylabel("board accuracy (%)")
     ax.set_ylim(-4, 104)
     ax.grid(alpha=0.25, linewidth=0.6)
-    ax.legend(frameon=False, fontsize=9, loc="center right")
-    ax.set_title("Minimal puzzles: fewer clues, harder boards", fontsize=11, color=INK, loc="left")
+    ax.legend(frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(0.01, 0.84))
+    ax.set_title("Board accuracy by clue count, on minimal puzzles",
+                 fontsize=11, color=INK, loc="left")
     note = ("every curve measured on the same boards" if same_set else
             "ours on the project test set; the others on minimal puzzles generated the same way")
     ax.text(0, -0.17, note, transform=ax.transAxes, fontsize=7.5, color=MUTED)
