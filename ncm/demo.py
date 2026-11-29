@@ -1,7 +1,7 @@
 """Live demo: one held-out puzzle, solved three ways, side by side.
 
-Shows what the project is actually about — a fixed-depth solver stalls, an
-iterative one does not — on a single puzzle, in about forty seconds:
+Shows what the project is actually about - a fixed-depth solver stalls, an
+iterative one does not - on a single puzzle, in about forty seconds:
 
   1. constraint propagation, no search: fills what is forced and stops
   2. our recurrent denoiser, shown after 1, 4, 16 and 61 passes
@@ -165,7 +165,7 @@ def main():
     puzzle, solution = P[idx].reshape(-1), S[idx].reshape(-1)
     step = (lambda: input("\n  [enter] ")) if a.pause else (lambda: None)
 
-    print(f"\n{BOLD if color else ''}Puzzle {idx} of {len(P)} — {int(counts[idx])} clues{OFF if color else ''}")
+    print(f"\n{BOLD if color else ''}Puzzle {idx} of {len(P)} - {int(counts[idx])} clues{OFF if color else ''}")
     print(paint(puzzle, puzzle, color=color))
     step()
 
@@ -181,7 +181,7 @@ def main():
         model, tok, cfg = load_ours(a.run)
         n_params = sum(p.numel() for p in model.parameters())
         label = "recurrent" if cfg.get("recurrent") else f"{cfg['layers']}-layer feed-forward"
-        print(f"\n{BOLD if color else ''}2. Ours — {label}, {n_params / 1e3:.0f}k parameters"
+        print(f"\n{BOLD if color else ''}2. Ours - {label}, {n_params / 1e3:.0f}k parameters"
               f"{OFF if color else ''}")
         for p in [int(x) for x in a.passes.split(",")]:
             t0 = time.time()
@@ -192,7 +192,7 @@ def main():
             print(paint(cells, puzzle, solution, color=color))
             step()
     else:
-        print(f"\n{BOLD if color else ''}2. Ours — skipped{OFF if color else ''}")
+        print(f"\n{BOLD if color else ''}2. Ours - skipped{OFF if color else ''}")
         print("  no checkpoint: pass --run <dir containing model.pt and result.json>")
 
     if a.ncm:
