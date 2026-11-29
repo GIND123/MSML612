@@ -23,16 +23,31 @@ REPO = "mrfakename/ncm-webgpu-weights"
 MODELS = Path(__file__).resolve().parent / ".models"
 
 
-def load_session(task, repo=REPO):
-    """Download the graph and its external weights, then open a CPU session.
+def load_session(task, repo=REPO, device="cpu"):
+    """Download the graph and its external weights, then open a session.
 
     onnxruntime cannot follow the symlinks in the Hugging Face cache to reach
     external weight files, so both parts are pulled into a real directory.
+
+    device="cuda" asks for the CUDA provider and falls back to CPU if the
+    runtime cannot start it, which it often cannot without a matching CUDA and
+    cuDNN install. The provider actually in use is printed, because a silent
+    fallback would otherwise look like a GPU run that was merely slow.
     """
     meta = json.load(open(hf_hub_download(repo, f"{task}/meta.json")))
     model = hf_hub_download(repo, f"{task}/model.onnx", local_dir=MODELS)
     hf_hub_download(repo, f"{task}/model.onnx.data", local_dir=MODELS)
-    sess = ort.InferenceSession(model, providers=["CPUExecutionProvider"])
+
+    wanted = (["CUDAExecutionProvider", "CPUExecutionProvider"] if device == "cuda"
+              else ["CPUExecutionProvider"])
+    try:
+        sess = ort.InferenceSession(model, providers=wanted)
+    except Exception as e:
+        if device != "cuda":
+            raise
+        print(f"  CUDA provider unavailable ({type(e).__name__}), falling back to CPU")
+        sess = ort.InferenceSession(model, providers=["CPUExecutionProvider"])
+    print(f"  running on {sess.get_providers()[0]}")
     return sess, meta
 
 

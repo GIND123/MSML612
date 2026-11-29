@@ -44,12 +44,13 @@ def main():
     ap.add_argument("--out", default="", help="where to write the JSON result")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--every", type=int, default=100, help="progress interval")
+    ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     a = ap.parse_args()
 
     puz, sol = load_split(a.data, a.split)
     if a.limit:
         puz, sol = puz[:a.limit], sol[:a.limit]
-    sess, meta = load_session(a.task, a.repo)
+    sess, meta = load_session(a.task, a.repo, a.device)
     name = sess.get_inputs()[0].name
 
     n = len(puz)
@@ -78,6 +79,7 @@ def main():
     result = {
         "task": a.task,
         "repo": a.repo,
+        "device": sess.get_providers()[0],
         "data": str(a.data),
         "split": a.split,
         "n": n,
