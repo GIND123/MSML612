@@ -78,6 +78,11 @@ def propagate(grid):
                 g[i] = cand[i].bit_length()
                 changed = True
         if not changed:
+            # One hidden single per sweep. Writing several of them against the
+            # same candidate set uses information the earlier writes have
+            # already invalidated, which can put two of a digit in one unit;
+            # the next candidates() call then reports a contradiction and the
+            # solver abandons a puzzle it had not actually failed to solve.
             for unit in UNITS:
                 for d in range(9):
                     bit = 1 << d
@@ -85,6 +90,9 @@ def propagate(grid):
                     if len(spots) == 1:
                         g[spots[0]] = d + 1
                         changed = True
+                        break
+                if changed:
+                    break
         if not changed:
             return g
 
