@@ -416,6 +416,6 @@ if gr2:
             md.append(f"- absolute − relative on **{fam}**: **{delta:+.3f}** points")
     md.append("")
 
-open(f"{OUT}/summary.md", "w").write("\n".join(md) + "\n")
+open(f"{OUT}/summary.md", "w", encoding="utf-8").write("\n".join(md) + "\n")
 print("\n".join(md))
 print(f"\nwrote figures + summary to {OUT}")

@@ -1,12 +1,14 @@
-# Recursive Masked Diffusion on Sudoku: Benchmark Saturation, Classical Baselines, and a Negative Result on Input Injection
+# Recursive Masked Diffusion on Sudoku: Benchmark Saturation, Classical Baselines, and Two Corrections
 
 **Recursive Masked Diffusion Models (R-MDMs) — a weight-shared block applied
 repeatedly inside each denoising step, trained with loss at every loop — are an
 established architecture ([arXiv:2606.18022](https://arxiv.org/html/2606.18022v1)).
 This work reproduces their central finding independently, shows that the standard
 Sudoku benchmark is **saturated** and replaces it, measures **classical solvers**
-that prior work omits, and reports a **negative result**: the one architectural
-component we added does not help once R-MDM's own conditioning is present.**
+that prior work omits, measures a published **state-of-the-art** model on our own
+benchmark, and reports two corrections against ourselves: the one architectural
+component we added does not help, and our own classical baseline was understated
+by a bug in our code.**
 
 Trained from scratch: every weight randomly initialised, every tokenizer
 hand-written, the primary benchmark generated rather than downloaded.
@@ -30,12 +32,15 @@ hand-written, the primary benchmark generated rather than downloaded.
 > | **A hard replacement benchmark**, 100k/1k, 21–28 clues, uniqueness re-verified after every cell removal, train/test leakage checked up to digit relabelling | Propagation solves 42.9% of it |
 > | **Classical solver baselines** measured on our own test set | R-MDM compares only against neural baselines |
 > | **Independent reproduction** that recursion substitutes for parameters, at two separate training budgets | Confirms R-MDM |
+> | **The state of the art, measured rather than cited.** The published NCM checkpoints ([arXiv:2610.14162](https://arxiv.org/abs/2610.14162)) scored on our own 1,000 puzzles | 30.40% against our 99.70%, out of distribution for them |
+> | ~~**Constraint propagation solves 3.0%** of our benchmark~~ | **Corrected.** Our solver contradicted itself on 875 of 1,000 puzzles. Fixed, it solves **42.90%**, so the margin is 2.3× rather than 33× |
 > | ~~**Input injection** — re-adding the token embedding at every recursion~~ | **Retracted.** Worth **+0.05** in a matched test (§2b). The +5.60 previously claimed here was a batch-size artefact. |
 >
-> **We do not claim to beat R-MDM.** Our 99.70% at 212k parameters and their 95%
-> at 10.6M are measured on **different datasets**, and comparing them directly
-> would be invalid. A like-for-like comparison would require running on their
-> benchmark, which we have not done.
+> **We do not claim to beat R-MDM.** Our 99.70% at 212k parameters and their best
+> Sudoku result — 99.8% valid-puzzle rate at 10.6M — are measured on **different
+> datasets with different metrics**: theirs asks whether the finished board is
+> legal, ours whether all 81 cells match the one correct solution. A like-for-like
+> comparison would require running on their benchmark, which we have not done.
 
 ---
 
@@ -513,6 +518,44 @@ autoregressive model used to score generated text in the earlier study.
   Models.* [arXiv:2508.13148](https://arxiv.org/html/2508.13148v1)
 
 ## 10. Reproducing
+
+### Without retraining anything
+
+The test set and the seed-0 checkpoints are published, so every headline number
+can be rebuilt in a few minutes on CPU, or about ninety seconds on one laptop
+GPU. This needs `onnx`, `onnxruntime` and `huggingface_hub` on top of the
+existing requirements.
+
+```bash
+curl -L -o forsai.tgz https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/resolve/main/forsai.tgz
+tar xzf forsai.tgz                      # -> data/sudoku_hard/ and runs/*/
+
+# our model on the test set                                   -> 99.70%
+python ncm/eval_ours.py --run runs/rec1-full-s0 --data data/sudoku_hard --passes 61     --out ncm/results/ours_rec_full_61.json
+
+# the classical solvers on the same boards     -> 42.90%, 5.90%, 100%
+python src/sudoku_compare.py --hard data/sudoku_hard --runs runs --pattern 'rec1-*'
+
+# the published state of the art, checked against its own fixtures first
+python ncm/verify_export.py sudoku-hard                       # -> VERIFIED
+python ncm/run_ncm.py sudoku-hard --data data/sudoku_hard     --out ncm/results/ncm_hard_ours.json                      # -> 30.40%
+
+# the figures, rebuilt from runs/*/result.json rather than hand-entered
+python src/plot_sudoku.py
+python ncm/difficulty_curve.py --set data/sudoku_hard     --result ncm/results/ncm_hard_ours.json     --ours ncm/results/ours_rec_full_61.json --same-set
+```
+
+A single puzzle, solved three ways side by side, is `python ncm/demo.py
+--data data/sudoku_hard --run runs/rec1-full-s0 --ncm sudoku-hard --index 578`.
+
+Two things to expect. The bundle ships one checkpoint per configuration, so
+`sudoku_compare.py` re-decodes seed 0 and reports the rest from their result
+files. And a fresh decode will not reproduce a published per-pass number to the
+decimal: the decoder commits sampled tokens rather than argmax, and its commit
+schedule depends on the evaluation batch size. The classical baselines are
+deterministic and do reproduce exactly.
+
+### From scratch
 
 ```bash
 python src/gen_hard_sudoku.py --n_train 100000 --n_test 1000 --out data/sudoku_hard

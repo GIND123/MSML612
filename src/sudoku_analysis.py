@@ -45,7 +45,7 @@ def rows(rs, prefix):
 
 
 print("=" * 88)
-print("SUDOKU (SATNet benchmark, 1000-puzzle test split) — BOARD accuracy = all 81 cells")
+print("SUDOKU (SATNet benchmark, 1000-puzzle test split) - BOARD accuracy = all 81 cells")
 print("=" * 88)
 
 best_overall = {}
@@ -71,7 +71,7 @@ for key in sorted(runs):
 
 print()
 print("=" * 88)
-print("1. THE CONTROLLED CLAIM — same model, same data, only the decoder changes")
+print("1. THE CONTROLLED CLAIM - same model, same data, only the decoder changes")
 print("=" * 88)
 print(f"{'arm':<22}{'fixed-K best':>16}{'entropy-budget':>17}{'gap':>10}{'conf best':>12}")
 for key in sorted(runs):
@@ -86,7 +86,7 @@ for key in sorted(runs):
 
 print()
 print("=" * 88)
-print("2. THE BENCHMARK COMPARISON — like-for-like is the UN-AUGMENTED arm only")
+print("2. THE BENCHMARK COMPARISON - like-for-like is the UN-AUGMENTED arm only")
 print("=" * 88)
 print(f"  SATNet (Wang et al., ICML 2019): {SATNET*100:.1f}% board accuracy\n")
 for key in sorted(runs):
@@ -95,7 +95,7 @@ for key in sorted(runs):
         continue
     tag = "comparable" if key[1] == "plain" else "NOT comparable (augmented)"
     delta = (eb["board"] - SATNET) * 100
-    verdict = f"{delta:+.2f} pts vs SATNet" if key[1] == "plain" else "—"
+    verdict = f"{delta:+.2f} pts vs SATNet" if key[1] == "plain" else "-"
     print(f"  {key[0] + '/' + key[1]:<20}{eb['board']*100:>7.2f}%  at {eb['nfe']:>5.1f} passes"
           f"   [{tag}]  {verdict}")
 
