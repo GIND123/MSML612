@@ -44,6 +44,47 @@ hand-written, the primary benchmark generated rather than downloaded.
 
 ---
 
+## See it run
+
+![one puzzle, three solvers](ncm/figures/demo.gif)
+
+One held-out puzzle, 23 clues. A search-free classical solver stalls with 37
+cells it cannot deduce; our 212k-parameter model starts 14 cells wrong at a
+single pass and is correct by 61; the published NCM checkpoint fills its twelve
+coarse-to-fine levels and finishes 12 cells short. Reproduce it with
+`python ncm/demo.py --data data/sudoku_hard --run runs/rec1-full-s0 --ncm sudoku-hard --index 578`.
+
+**Test set, checkpoints and per-run results:**
+[huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion)
+— one archive holding the 1,000-puzzle test set, the 100k training split, the
+seed-0 checkpoints and every run's `result.json`.
+
+## Check every number in one command
+
+```bash
+python reproduce.py
+```
+
+Downloads the test set and checkpoints if they are not already present, then
+measures each system on the same 1,000 puzzles and prints what it found beside
+what this README claims. Nothing is trained. About ten minutes on CPU, ninety
+seconds with `--device cuda`, or `--quick` for a 200-puzzle smoke test.
+
+```
+  ok  constraint propagation, no search       42.90%   reported  42.90%
+  ok  greedy MRV, one sweep                    5.90%   reported   5.90%
+  ok  full backtracking search               100.00%   reported 100.00%   423 nodes/puzzle
+  ok  ours, 1 pass                            97.30%   reported  97.35%   212k params
+  ok  ours, 61 passes                         99.50%   reported  99.70%   212k params
+  ok  NCM sudoku-hard                         30.50%   reported  30.40%   12 levels
+
+  6 of 6 measurements matched the reported figures within 1.0 points.
+```
+
+The classical solvers are deterministic and match exactly. The diffusion
+decoders commit sampled tokens rather than the argmax, so they move by a few
+tenths between runs.
+
 ## 1. Benchmark
 
 Generated, not downloaded, because the standard split is saturated: **plain
@@ -521,10 +562,10 @@ autoregressive model used to score generated text in the earlier study.
 
 ### Without retraining anything
 
-The test set and the seed-0 checkpoints are published, so every headline number
-can be rebuilt in a few minutes on CPU, or about ninety seconds on one laptop
-GPU. This needs `onnx`, `onnxruntime` and `huggingface_hub` on top of the
-existing requirements.
+`python reproduce.py` does all of the following in one run and checks the
+results against this README. The individual commands are below for when only
+one of them is wanted. Everything here needs `onnx`, `onnxruntime` and
+`huggingface_hub` on top of the existing requirements.
 
 ```bash
 curl -L -o forsai.tgz https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/resolve/main/forsai.tgz
