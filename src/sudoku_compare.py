@@ -197,12 +197,24 @@ print("=" * 88)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 tok = SudokuTokenizer()
 runs = defaultdict(list)
+skipped = []
 for d in sorted(glob.glob(os.path.join(a.runs, a.pattern))):
     if os.path.exists(os.path.join(d, "result.json")):
+        # A run keeps its result.json whether or not its checkpoint was kept, so
+        # decoding here needs the weights to actually be present. Published
+        # bundles ship one seed per configuration; the rest are reported from
+        # their result files instead of being re-decoded.
+        if not os.path.exists(os.path.join(d, "model.pt")):
+            skipped.append(os.path.basename(d))
+            continue
         r = json.load(open(os.path.join(d, "result.json")))
         tag = ("recurrent-" if r["args"].get("recurrent") else "feedforward-") \
               + r["args"]["mode"]
         runs[tag].append((d, r))
+
+if skipped:
+    print(f"  (no checkpoint for {len(skipped)} run(s), not re-decoded: "
+          f"{', '.join(skipped[:4])}{' ...' if len(skipped) > 4 else ''})")
 
 if not runs:
     print("  (no trained models yet)")
@@ -239,7 +251,7 @@ else:
     for mode, lst in sorted(runs.items()):
         npar = json.load(open(os.path.join(lst[0][0], "result.json")))["args"]
         print(f"\n  {mode}  ({len(lst)} seeds, d={npar['d']} layers={npar['layers']}"
-              + (f" R={npar.get('R')}→{npar.get('R_infer') or npar.get('R')}"
+              + (f" R={npar.get('R')}->{npar.get('R_infer') or npar.get('R')}"
                  if npar.get('recurrent') else "") + ")")
         print(f"    {'passes':>8}{'board':>10}{'vs propagation':>17}")
         per_pass = {}
@@ -272,7 +284,7 @@ else:
 
 print()
 print("=" * 88)
-print("PUBLISHED NEURAL RESULTS — different puzzle distributions, NOT directly comparable")
+print("PUBLISHED NEURAL RESULTS - different puzzle distributions, NOT directly comparable")
 print("=" * 88)
 for name, dist, acc in PUBLISHED:
     pm = PARAMS.get(name, "")

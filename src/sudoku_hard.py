@@ -107,7 +107,7 @@ CP = {30: 0.275, 26: 0.042, 22: 0.033}   # measured in sudoku_validate.py
 
 print()
 print("=" * 86)
-print("HARD SUDOKU — board accuracy, against a search-free classical solver")
+print("HARD SUDOKU - board accuracy, against a search-free classical solver")
 print("=" * 86)
 print("Models were trained on 31-42 clues, so every column here is out of distribution.\n")
 arms = sorted({k[0] for k in res})
@@ -123,7 +123,7 @@ for t in sorted(sets, reverse=True):
         cells = []
         for g in ("fixedK_1", "fixedK_8", "fixedK_45", "entbudget_0.01", "entbudget_0.2"):
             v = r.get(g)
-            cells.append(f"{np.mean(v)*100:>15.1f}%" if v else f"{'—':>16}")
+            cells.append(f"{np.mean(v)*100:>15.1f}%" if v else f"{'-':>16}")
         print(f"    {arm:<16}" + "".join(cells))
     print()
 

@@ -67,7 +67,7 @@ def steps_for(c, target):
 
 
 print("=" * 84)
-print("QM9 — validity against number of denoising steps")
+print("QM9 - validity against number of denoising steps")
 print("=" * 84)
 for key in [("mdlm", "rope"), ("mdlm", "ape"), ("matched", "rope"), ("matched", "ape")]:
     rs = runs.get(key)
@@ -95,7 +95,7 @@ for key in [("mdlm", "rope"), ("mdlm", "ape"), ("matched", "rope"), ("matched", 
     cells = []
     for t in (0.5, 0.8, 0.9, 0.95):
         s = steps_for(c, t)
-        cells.append(f"{s:>9}" if s else f"{'—':>9}")
+        cells.append(f"{s:>9}" if s else f"{'-':>9}")
     print(f"{LABEL[key]:<36}" + "".join(cells))
 
 if base_c:

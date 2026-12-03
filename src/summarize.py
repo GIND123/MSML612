@@ -18,7 +18,7 @@ def load(pattern):
 
 
 print("=" * 68)
-print("ADDITION — exact match at ONE forward pass (grid 11)")
+print("ADDITION - exact match at ONE forward pass (grid 11)")
 print("=" * 68)
 rows = {}
 for r in load("g11-*"):
@@ -34,7 +34,7 @@ for k in sorted(rows):
 
 print()
 print("=" * 68)
-print("INFLECTION — shallow dependencies, where no method is needed (grid 12)")
+print("INFLECTION - shallow dependencies, where no method is needed (grid 12)")
 print("=" * 68)
 rows = {}
 for r in load("g12-*"):

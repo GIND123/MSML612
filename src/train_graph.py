@@ -136,7 +136,7 @@ for K in sorted({1, 2, 4, 8, E}):
     v, nfe, u = gen(lambda b, K=K: dfn.fixed_k_decode(model, b, tok, dev, K,
                                                       budget_cond=bud(K)))
     res["decode"][f"fixedK_{K}"] = {"validity": v, "nfe": nfe, "unique": u}
-    rel = f"{v/V:8.2f}x" if K == 1 else f"{'—':>9}"
+    rel = f"{v/V:8.2f}x" if K == 1 else f"{'-':>9}"
     print(f"{'fixed-K K=' + str(K):<22}{nfe:>7.1f}{v*100:>10.2f}%{rel}{u*100:>7.1f}%", flush=True)
 
 for B in (0.05, 0.25, 1.0, 4.0):
@@ -144,7 +144,7 @@ for B in (0.05, 0.25, 1.0, 4.0):
                                                              max_steps=E + 2,
                                                              budget_cond=bud(8)))
     res["decode"][f"entbudget_{B}"] = {"validity": v, "nfe": nfe, "unique": u}
-    print(f"{'entropy-budget B=' + str(B):<22}{nfe:>7.1f}{v*100:>10.2f}%{'—':>9}"
+    print(f"{'entropy-budget B=' + str(B):<22}{nfe:>7.1f}{v*100:>10.2f}%{'-':>9}"
           f"{u*100:>7.1f}%", flush=True)
 
 one = res["decode"]["fixedK_1"]["validity"]
