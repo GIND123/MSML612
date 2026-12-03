@@ -217,6 +217,18 @@ def build(out):
               "state-of-the-art reference. We also report two corrections to our own earlier "
               "results, one of which reduces our reported margin over a classical solver from "
               "33x to 2.3x.")
+    rich(doc, [("Contributions. ", "b"),
+               "Both members contributed equally, the work dividing between the model and "
+               "the measurement. ", ("Sai Rahul Meda: ", "b"),
+               "benchmark generation and its uniqueness and leakage checks, the classical "
+               "baselines and the correction in Section 7.5, the evaluation harness for the "
+               "published baseline, the figures and this report. ",
+               ("Govind Arun Kumar: ", "b"),
+               "the recurrent denoiser and the shared block, the training objective with deep "
+               "supervision and schedule matching, the training loop and every cluster run, "
+               "the ablation grid, and the published checkpoint archive. Architecture design, "
+               "the decoding comparison, the correctness audit and the presentation were "
+               "joint."], size=Pt(10.5), after=10)
 
     # ---- 2 problem -----------------------------------------------------
     heading(doc, "2.  Problem Statement")
@@ -542,57 +554,8 @@ def build(out):
                "scheduling, nonograms — is untested here, as is a like-for-like evaluation on "
                "NCM's own benchmark, which would need compute we no longer have."], bullet=True)
 
-    # ---- 9 contributions ---------------------------------------------------
-    heading(doc, "9.  Individual Contributions")
-    para(doc, "The two of us contributed equally. The work divided along the line between "
-              "the model and the measurement, and each half carried comparable design, "
-              "implementation and debugging load.", after=10)
-
-    def numbered(items):
-        for i, text in enumerate(items, 1):
-            p = para(doc, f"{i}.  {text}", size=Pt(10.5), after=4)
-            p.paragraph_format.left_indent = Inches(0.45)
-            p.paragraph_format.first_line_indent = Inches(-0.27)
-
-    para(doc, "Sai Rahul Meda", bold=True, after=4, before=4)
-    numbered([
-        "Benchmark design and generation: the minimal-puzzle generator, the per-removal "
-        "uniqueness verification that makes exact-match accuracy well defined, and the "
-        "leakage assertion that caught 767 of 1,000 test solutions appearing in training.",
-        "Validation of the public SATNet split and the measurement that led us to reject "
-        "it, after a search-free solver finished all 1,000 of its test puzzles.",
-        "The three classical baselines, and the correction in Section 7.5 that took "
-        "constraint propagation from a reported 3.0% to a verified 42.9%.",
-        "The evaluation harness for the published NCM checkpoints, including the fixture "
-        "check that validates the downloaded export before any number is taken from it.",
-        "Difficulty stratification, the figures, and this report.",
-    ])
-
-    para(doc, "Govind Arun Kumar", bold=True, after=4, before=8)
-    numbered([
-        "The recurrent denoiser and the shared attention block, including the weight "
-        "sharing that holds the parameter count at one layer while the depth rises.",
-        "The diffusion training objective: deep supervision with the ramped per-application "
-        "loss, and the schedule matching that is worth 3.15 points.",
-        "The training loop, checkpointing and every cluster run on Zaratan, including the "
-        "ablation grid behind Table 4.",
-        "The matched input-injection comparison that produced the retraction in Section "
-        "7.5, after the original comparison was found to differ in batch size.",
-        "Checkpoint management and the published archive of the test set, the weights and "
-        "every run's result file.",
-    ])
-
-    para(doc, "Jointly", bold=True, after=4, before=8)
-    numbered([
-        "Architecture and objective design, and the decision to measure classical solvers "
-        "that this literature usually omits.",
-        "The decoding comparison, the correctness audit, and the one-command reproduction "
-        "that checks every number in this report.",
-        "The presentation and the final write-up.",
-    ])
-
-    # ---- 10 references -----------------------------------------------------
-    heading(doc, "10.  References")
+    # ---- 9 references -----------------------------------------------------
+    heading(doc, "9.  References")
     refs = [
         "Carballo-Castro, A., Piskorz, J., Rauba, P., van der Schaar, M., and Frossard, P. "
         "Recursive Scaling in Masked Diffusion Models. Preprint, 2026. arXiv:2606.18022.",
