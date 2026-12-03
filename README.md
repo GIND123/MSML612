@@ -62,6 +62,7 @@ seed-0 checkpoints and every run's `result.json`.
 ## Check every number in one command
 
 ```bash
+pip install -r requirements.txt
 python reproduce.py
 ```
 
@@ -564,8 +565,8 @@ autoregressive model used to score generated text in the earlier study.
 
 `python reproduce.py` does all of the following in one run and checks the
 results against this README. The individual commands are below for when only
-one of them is wanted. Everything here needs `onnx`, `onnxruntime` and
-`huggingface_hub` on top of the existing requirements.
+one of them is wanted. `pip install -r requirements.txt` covers everything
+either path needs.
 
 ```bash
 curl -L -o forsai.tgz https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/resolve/main/forsai.tgz

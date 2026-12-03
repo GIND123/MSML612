@@ -1,0 +1,19 @@
+# Core: training, evaluation and figures.
+torch>=2.1
+numpy>=1.26
+matplotlib>=3.8
+
+# Comparing against the published Next-Concept Modeling checkpoints
+# (ncm/, and section 4 of reproduce.py). Leave these out and run
+# reproduce.py --skip-ncm if the baseline is not needed.
+onnx>=1.16
+onnxruntime>=1.18
+huggingface_hub>=0.24
+
+# Optional, only for building the report and the slides from the result files.
+# python-docx>=1.1
+# python-pptx>=1.0
+
+# Optional, only for the QM9 molecular-generation study in src/qm9.py and
+# src/mol_*.py, which is not part of the Sudoku results.
+# rdkit>=2023.9
