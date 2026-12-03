@@ -544,22 +544,52 @@ def build(out):
 
     # ---- 9 contributions ---------------------------------------------------
     heading(doc, "9.  Individual Contributions")
-    table(doc, [["member", "contribution"],
-                ["Sai Rahul Meda",
-                 "Benchmark generator with the uniqueness and leakage assertions; validation "
-                 "and rejection of the SATNet split; the three classical solvers and the fix "
-                 "described in Section 7.5; the NCM evaluation harness and its fixture "
-                 "verification; difficulty analysis, figures and this report."],
-                ["Govind Arun Kumar",
-                 "The recurrent denoiser and the attention block; the diffusion training "
-                 "objective including deep supervision and schedule matching; the training "
-                 "loop, checkpointing and all cluster runs; the ablation grid and the matched "
-                 "input-injection comparison."],
-                ["Both",
-                 "Architecture and objective design, the decoding comparison, the correctness "
-                 "audit, and the presentation."]],
-          widths=[Inches(1.4), Inches(4.9)],
-          caption="Table 6. Division of work.")
+    para(doc, "The two of us contributed equally. The work divided along the line between "
+              "the model and the measurement, and each half carried comparable design, "
+              "implementation and debugging load.", after=10)
+
+    def numbered(items):
+        for i, text in enumerate(items, 1):
+            p = para(doc, f"{i}.  {text}", size=Pt(10.5), after=4)
+            p.paragraph_format.left_indent = Inches(0.45)
+            p.paragraph_format.first_line_indent = Inches(-0.27)
+
+    para(doc, "Sai Rahul Meda", bold=True, after=4, before=4)
+    numbered([
+        "Benchmark design and generation: the minimal-puzzle generator, the per-removal "
+        "uniqueness verification that makes exact-match accuracy well defined, and the "
+        "leakage assertion that caught 767 of 1,000 test solutions appearing in training.",
+        "Validation of the public SATNet split and the measurement that led us to reject "
+        "it, after a search-free solver finished all 1,000 of its test puzzles.",
+        "The three classical baselines, and the correction in Section 7.5 that took "
+        "constraint propagation from a reported 3.0% to a verified 42.9%.",
+        "The evaluation harness for the published NCM checkpoints, including the fixture "
+        "check that validates the downloaded export before any number is taken from it.",
+        "Difficulty stratification, the figures, and this report.",
+    ])
+
+    para(doc, "Govind Arun Kumar", bold=True, after=4, before=8)
+    numbered([
+        "The recurrent denoiser and the shared attention block, including the weight "
+        "sharing that holds the parameter count at one layer while the depth rises.",
+        "The diffusion training objective: deep supervision with the ramped per-application "
+        "loss, and the schedule matching that is worth 3.15 points.",
+        "The training loop, checkpointing and every cluster run on Zaratan, including the "
+        "ablation grid behind Table 4.",
+        "The matched input-injection comparison that produced the retraction in Section "
+        "7.5, after the original comparison was found to differ in batch size.",
+        "Checkpoint management and the published archive of the test set, the weights and "
+        "every run's result file.",
+    ])
+
+    para(doc, "Jointly", bold=True, after=4, before=8)
+    numbered([
+        "Architecture and objective design, and the decision to measure classical solvers "
+        "that this literature usually omits.",
+        "The decoding comparison, the correctness audit, and the one-command reproduction "
+        "that checks every number in this report.",
+        "The presentation and the final write-up.",
+    ])
 
     # ---- 10 references -----------------------------------------------------
     heading(doc, "10.  References")
