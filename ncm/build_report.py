@@ -217,19 +217,6 @@ def build(out):
               "state-of-the-art reference. We also report two corrections to our own earlier "
               "results, one of which reduces our reported margin over a classical solver from "
               "33x to 2.3x.")
-    rich(doc, [("Contributions. ", "b"),
-               "Both members contributed equally, the work dividing between the model and "
-               "the measurement. ", ("Sai Rahul Meda: ", "b"),
-               "benchmark generation and its uniqueness and leakage checks, the classical "
-               "baselines and the correction in Section 7.5, the evaluation harness for the "
-               "published baseline, the figures and this report. ",
-               ("Govind Arun Kumar: ", "b"),
-               "the recurrent denoiser and the shared block, the training objective with deep "
-               "supervision and schedule matching, the training loop and every cluster run, "
-               "the ablation grid, and the published checkpoint archive. Architecture design, "
-               "the decoding comparison, the correctness audit and the presentation were "
-               "joint."], size=Pt(10.5), after=10)
-
     # ---- 2 problem -----------------------------------------------------
     heading(doc, "2.  Problem Statement")
     para(doc, "A Sudoku board is a sequence of 81 symbols drawn from a vocabulary of nine "
@@ -253,6 +240,37 @@ def build(out):
     figure(doc, ncmfig / "puzzle_and_solution.png", Inches(5.4),
            "Figure 1. A held-out puzzle from our test set with twenty-three clues, and its "
            "one valid completion. Shaded cells are given.")
+
+    heading(doc, "2.1  Contributions", 2)
+    para(doc, "This work takes an established architecture, reproduces it at a much smaller "
+              "scale, and tests it against baselines the surrounding literature does not "
+              "report. Its contributions are:", after=6)
+    for item in [
+        "A Sudoku benchmark that discriminates. 100,000 training and 1,000 test puzzles, "
+        "every one minimal, with uniqueness re-verified after each cell removal and "
+        "train/test solutions disjoint even under digit relabelling. A search-free classical "
+        "solver finishes 42.9% of it, against 100% of the standard SATNet split.",
+        "An independent reproduction, at 212,000 parameters, of the finding that recursive "
+        "depth substitutes for parameter count: 99.70% board accuracy, against 88.90% for a "
+        "37.9M-parameter feed-forward denoiser trained on the same objective and data.",
+        "Classical solver baselines measured on the same boards as every learned model: "
+        "constraint propagation, greedy most-constrained-variable, and full backtracking "
+        "with its search cost. This comparison is usually omitted.",
+        "A measured comparison against the published state of the art rather than a cited "
+        "one, scoring the released Next-Concept Modeling checkpoints on our benchmark after "
+        "verifying the export against its own fixtures.",
+        "Two corrections against our own earlier results, one of which reduces the reported "
+        "margin over a classical solver from 33x to 2.3x, and a single command that "
+        "re-measures every number in this report.",
+    ]:
+        p = rich(doc, [(item, "")], size=Pt(10.5), after=5, bullet=True)
+        p.paragraph_format.left_indent = Inches(0.42)
+
+    para(doc, "Both authors contributed equally. Sai Rahul Meda built the benchmark and its "
+              "verification, the classical baselines and the evaluation harness; Govind Arun "
+              "Kumar built the recurrent denoiser and the training objective and ran the "
+              "experiments. The design, the correctness audit and the write-up were joint.",
+         size=Pt(10.5), before=6)
 
     # ---- 3 related work -------------------------------------------------
     heading(doc, "3.  Related Work")
