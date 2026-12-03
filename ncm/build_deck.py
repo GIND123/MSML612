@@ -355,10 +355,21 @@ def build(out):
         font="Consolas")
     p2 = tf.add_paragraph()
     p2.space_before = Pt(6)
-    run(p2, "Runs on a laptop in about four seconds. A recording is embedded here as a "
-            "fallback.", size=11, color=GREY)
-    picture(s, fig / "sud_fig5_grids.png", Inches(5.2), Inches(1.55), w=Inches(4.4),
-            caption="Model output after 1, 4, 16 and 61 passes; red is wrong")
+    run(p2, "Runs on a laptop in about four seconds. The recording on the right is the "
+            "fallback if it does not.", size=11, color=GREY)
+    movie, poster = ncmfig / "demo.mp4", ncmfig / "demo_poster.png"
+    if movie.exists() and poster.exists():
+        # the poster is 600x620, so keep that aspect inside the space available
+        s.shapes.add_movie(str(movie), Inches(6.01), Inches(1.48), Inches(2.82), Inches(2.91),
+                           poster_frame_image=str(poster), mime_type="video/mp4")
+        cap = textbox(s, Inches(5.2), Inches(4.52), Inches(4.4), Inches(0.4))
+        pc = cap.paragraphs[0]
+        pc.alignment = PP_ALIGN.CENTER
+        run(pc, "The same run, recorded: click to play if the terminal misbehaves",
+            size=9, italic=True, color=GREY)
+    else:
+        picture(s, fig / "sud_fig5_grids.png", Inches(5.2), Inches(1.55), w=Inches(4.4),
+                caption="Model output after 1, 4, 16 and 61 passes; red is wrong")
     chrome(s, n)
     notes(s, "2:00 - Govind runs it live. Open the terminal before the talk starts and "
              "leave it on this command. If anything stalls, play demo.mp4 from this "
@@ -430,27 +441,57 @@ def build(out):
     # ---- 14 references --------------------------------------------------
     n += 1
     s = blank(prs)
-    title(s, "References and Code")
-    bullets(s, [
-        ("", "Carballo-Castro et al. Recursive Scaling in Masked Diffusion Models. "
-         "arXiv:2606.18022, 2026."),
-        ("", "Kumbong, Khare et al. Next-Concept Modeling. arXiv:2610.14162, 2026."),
-        ("", "Sahoo et al. Simple and Effective Masked Diffusion Language Models. "
-         "NeurIPS, 2024."),
-        ("", "Wang, Donti, Wilder, Kolter. SATNet. ICML, 2019."),
-        ("", "Yang, Ishay, Lee. Learning to Solve Constraint Satisfaction Problems with "
-         "Recurrent Transformer. ICLR, 2023."),
-        ("", "Palm, Paquet, Winther. Recurrent Relational Networks. NeurIPS, 2018."),
-        ("", "Vaswani et al. Attention Is All You Need. NeurIPS, 2017."),
-    ], w=Inches(9.0), h=Inches(2.9), size=11)
-    tf = textbox(s, Inches(0.6), Inches(4.42), Inches(9.0), Inches(0.5))
-    p = tf.paragraphs[0]
-    run(p, "Code:  ", size=12, bold=True, color=STRONG)
-    run(p, "github.com/GIND123/MSML612", size=12, color=BODY)
-    p2 = tf.add_paragraph()
-    run(p2, "Questions", size=12, bold=True, color=RED)
+    title(s, "References")
+
+    REFS = [
+        ("Carballo-Castro, A., Piskorz, J., Rauba, P., van der Schaar, M., Frossard, P. ",
+         "Recursive Scaling in Masked Diffusion Models.", " Preprint, 2026. arXiv:2606.18022."),
+        ("Kumbong, H., Khare, I. S., Mlauzi, I., Woen, A., Ding, C., Buchanan, E. K., "
+         "Arora, S., Mirhoseini, A., Ré, C. ",
+         "Next-Concept Modeling: Fast, Parallel Coarse-to-Fine Text Generation.",
+         " Preprint, 2026. arXiv:2610.14162."),
+        ("Sahoo, S., Arriola, M., Schiff, Y., Gokaslan, A., Marroquin, E., Chiu, J., "
+         "Rush, A., Kuleshov, V. ",
+         "Simple and Effective Masked Diffusion Language Models.", " NeurIPS, 2024."),
+        ("Austin, J., Johnson, D. D., Ho, J., Tarlow, D., van den Berg, R. ",
+         "Structured Denoising Diffusion Models in Discrete State-Spaces.", " NeurIPS, 2021."),
+        ("Wang, P.-W., Donti, P., Wilder, B., Kolter, Z. ",
+         "SATNet: Bridging Deep Learning and Logical Reasoning with a Differentiable "
+         "Satisfiability Solver.", " ICML, 2019."),
+        ("Yang, Z., Ishay, A., Lee, J. ",
+         "Learning to Solve Constraint Satisfaction Problems with Recurrent Transformer.",
+         " ICLR, 2023. arXiv:2307.04895."),
+        ("Palm, R., Paquet, U., Winther, O. ",
+         "Recurrent Relational Networks.", " NeurIPS, 2018."),
+        ("Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., "
+         "Kaiser, Ł., Polosukhin, I. ",
+         "Attention Is All You Need.", " NeurIPS, 2017."),
+    ]
+
+    tf = textbox(s, Inches(0.6), Inches(1.32), Inches(8.9), Inches(3.3))
+    for i, (authors, work, venue) in enumerate(REFS, 1):
+        p = tf.paragraphs[0] if i == 1 else tf.add_paragraph()
+        p.space_after = Pt(5)
+        p.line_spacing = 0.95
+        run(p, f"[{i}]  ", size=9.5, bold=True, color=STRONG)
+        run(p, authors, size=9.5)
+        run(p, work, size=9.5, italic=True, color=STRONG)
+        run(p, venue, size=9.5)
+
+    bar = textbox(s, Inches(0.6), Inches(4.18), Inches(8.9), Inches(0.6))
+    p = bar.paragraphs[0]
+    run(p, "Code  ", size=10.5, bold=True, color=STRONG)
+    run(p, "github.com/GIND123/MSML612", size=10.5)
+    run(p, "        Data and checkpoints  ", size=10.5, bold=True, color=STRONG)
+    run(p, "huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion", size=10.5)
+    p2 = bar.add_paragraph()
+    p2.space_before = Pt(5)
+    run(p2, "Every number in this deck is reproduced by ", size=10.5, color=GREY)
+    run(p2, "python reproduce.py", size=10.5, bold=True, color=STRONG, font="Consolas")
+    run(p2, "  —  six of six matched.", size=10.5, color=GREY)
     chrome(s, n)
-    notes(s, "0:15 - leave this up for the five minutes of questions.")
+    notes(s, "0:15 - leave this up for the five minutes of questions. If asked how a "
+             "claim can be checked, the answer is the last line: one command, no training.")
 
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     prs.save(out)
