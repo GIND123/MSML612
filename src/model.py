@@ -176,9 +176,9 @@ class RecurrentDenoiser(nn.Module):
     express thirty rounds of propagation at any width; one block applied thirty
     times can.
 
-    This is the same argument THEORY.md makes for addition - that a K-pass decode
-    has effective depth L*K and "borrows depth from the decoding loop" - applied
-    to the architecture instead of to the decoder.
+    A K-pass decode already has effective depth L*K - it "borrows depth from the
+    decoding loop". Recursion applies the same idea to the architecture instead
+    of to the decoder.
 
     Two details carry the method:
 

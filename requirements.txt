@@ -13,7 +13,3 @@ huggingface_hub>=0.24
 # Optional, only for building the report and the slides from the result files.
 # python-docx>=1.1
 # python-pptx>=1.0
-
-# Optional, only for the QM9 molecular-generation study in src/qm9.py and
-# src/mol_*.py, which is not part of the Sudoku results.
-# rdkit>=2023.9

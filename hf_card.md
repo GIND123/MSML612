@@ -9,7 +9,7 @@ tags:
   - from-scratch
 ---
 
-# Recurrent Masked Diffusion for Constraint Satisfaction
+# Recursive Masked Diffusion on Sudoku
 
 **Constraint propagation is an iterative algorithm; masked diffusion models are
 trained as fixed-depth denoisers. Making the denoiser recurrent — one
@@ -21,6 +21,19 @@ Trained from scratch. No pretrained weights, no pretrained tokenizer.
 
 Code: https://github.com/GIND123/MSML612
 
+## Revision experiments (December 2026)
+
+Run in response to reviewer comments; full write-up, weights, test sets and logs
+in [`revision/`](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision)
+([README](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/README.md)).
+
+| question | result |
+|---|---|
+| NCM **trained on our data**, to its full 50,000 generator updates | **3.9%** on our test set, against our 99.70%, with 4.5× our training compute |
+| Published NCM at its **own** clue counts (40 / 35 / 30) | 99.1 / 96.1 / 86.6%; ours 100.0 / 99.9 / 99.9% |
+| Our model **zero-shot on the RRN benchmark** (18,000 puzzles, 17–34 clues) | **99.91%** at 61 passes, 99.69% at one; retrained on RRN, 99.88%. Recurrent Transformer reports 99.5% trained on RRN |
+| Second seed of the injection-ON arm | injection worth −0.95 at the operating point (was +0.05 at n=1); retraction stands |
+
 ## Benchmark
 
 1,000 held-out minimal Sudoku puzzles, 20–30 clues (mean 24.4). Uniqueness
@@ -31,7 +44,7 @@ digit relabelling. Metric: board accuracy, all 81 cells correct.
 
 | method | params | 1 pass | best |
 |---|---|---|---|
-| constraint propagation (no search) | – | – | 42.90% |
+| constraint propagation (no search)† | – | – | 42.90% |
 | greedy MRV | – | – | 5.90% |
 | autoregressive prefix-LM | 2.4M | – | 0.30% |
 | direct recurrent classifier* | 212k | 10.5% | 31.00% |
@@ -47,6 +60,9 @@ digit relabelling. Metric: board accuracy, all 81 cells correct.
 \* Our reimplementation of the published recurrent classifier reaches 31%
 against their reported 99.5%. **That is a failed reproduction on our side, not
 evidence against their method**, and it is not used as a comparison.
+
+† An earlier version of this card gave 3.00%. Our solver had a bug (it could place
+a digit twice in one unit); fixed, it solves 42.90%. See the GitHub README §2.
 
 ## Ablations
 
@@ -102,7 +118,9 @@ supervision is dominated by copying the given clues. Low loss, no capability.
 - Published comparison is across **different puzzle distributions**: our 20–30
   clue range sits inside the Recurrent Transformer's 17–34 but excludes the
   hardest 17-clue instances, so 99.70% at 212k reads as *competitive with* their
-  99.5% at 211k, not better.
+  99.5% at 211k, not better. On RRN's own test split, zero-shot, the same
+  checkpoint scores 99.91% (`revision/`); that is our measurement against their
+  reported number, not a rerun of their model.
 - **Input injection is retracted as a contribution.** In a matched test —
   identical architecture, batch, and step count, with R-MDM's step embedding on
   both sides — it is worth **+0.05 points** (96.85% → 96.90%, best decode). The
@@ -111,31 +129,25 @@ supervision is dominated by copying the given clues. Low loss, no capability.
   seed lands inside the two-seed injection-OFF range at five of six decoding
   budgets. All three arms stopped at step 80k of 110k on a wall-clock limit, and
   the ON side is n=1; we could not add seeds, as the allocation had 3,030
-  billing-minutes left against ~3,600 for one run.
+  billing-minutes left against ~3,600 for one run. A second ON seed, trained
+  later on rented compute (`revision/`), moves the effect to −0.95.
 - The SATNet split is not used: constraint propagation alone solves 100% of it.
 
-## Negative results, reported
+## Verification
 
-- **Any-budget conditioning fails.** Sampling the decoding budget during training
-  is worse than the baseline at every budget on graphs (−4.2 at K=8, −31.7 at
-  K=15) and destroys 20-digit addition outright (0.0% vs 99.9%), because it
-  dilutes `t = 1` training 4.5×.
-- **The entropy budget is mixed** — competitive on graphs, loses to fixed-`K` on
-  text8.
-- **Half the QM9 gap was our own representation.** Giving the baseline the atom
-  count that DiGress samples first lifts it from 77.5% to 89.1%; the gap narrows
-  from 22.2 to 10.7 points.
-- **16-digit addition is unsettled** — a compute-matched baseline reaches 100% on
-  one seed of two.
-- **Our Sudoku prediction was refuted by our own framework.** We registered that
-  entropy-budgeted decoding would beat fixed-`K` on Sudoku by the largest margin
-  in the project. It loses on every arm by 0.35–1.40 points. The prediction
-  contradicted the bound: Sudoku has a unique answer, so `TC = 0` and there is
-  nothing for a mode-(ii) fix to repair.
+`python reproduce.py` downloads the test set and checkpoints and re-measures every
+system on the same 1,000 puzzles, printing each result beside the reported one:
 
-## Audit
+```
+  ok  constraint propagation, no search       42.90%   reported  42.90%
+  ok  greedy MRV, one sweep                    5.90%   reported   5.90%
+  ok  full backtracking search               100.00%   reported 100.00%   423 nodes/puzzle
+  ok  ours, 1 pass                            97.30%   reported  97.35%   212k params
+  ok  ours, 61 passes                         99.50%   reported  99.70%   212k params
+  ok  NCM sudoku-hard                         30.50%   reported  30.40%   12 levels
 
-`src/audit.py`: 46 assertions across 11 sections, 0 failures. It caught two live
-bugs that would each have produced confidently wrong numbers — a sampler emitting
-the absorbing state so decoding silently stalled, and an aromatic-bond encoding
-that made round-trip validity on *real* molecules 92.65% instead of 100%.
+  6 of 6 measurements matched the reported figures within 1.0 points.
+```
+
+The diffusion decoders commit sampled tokens rather than the argmax, so they move
+by a few tenths between runs; the classical solvers are deterministic.
