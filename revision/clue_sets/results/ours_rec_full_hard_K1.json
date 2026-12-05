@@ -1,0 +1,49 @@
+{
+  "model": "ours, recurrent",
+  "params": "212k",
+  "run": "/home/ubuntu/w/runs/rec1-full-s0",
+  "data": "/home/ubuntu/w/data/sudoku_hard",
+  "split": "test",
+  "n": 1000,
+  "nfe": 1,
+  "seed": 0,
+  "board_accuracy": 0.973,
+  "clues_min": 21,
+  "clues_max": 28,
+  "clues_mean": 24.318,
+  "by_clue": {
+    "21": {
+      "n": 3,
+      "board": 3
+    },
+    "22": {
+      "n": 43,
+      "board": 40
+    },
+    "23": {
+      "n": 181,
+      "board": 176
+    },
+    "24": {
+      "n": 345,
+      "board": 337
+    },
+    "25": {
+      "n": 282,
+      "board": 276
+    },
+    "26": {
+      "n": 127,
+      "board": 123
+    },
+    "27": {
+      "n": 18,
+      "board": 17
+    },
+    "28": {
+      "n": 1,
+      "board": 1
+    }
+  },
+  "seconds": 1.6644773483276367
+}

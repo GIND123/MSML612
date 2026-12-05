@@ -1,0 +1,36 @@
+{
+  "task": "sudoku-medium",
+  "repo": "mrfakename/ncm-webgpu-weights",
+  "device": "CPUExecutionProvider",
+  "data": "/home/ubuntu/w/data/sudoku_c35",
+  "split": "test",
+  "n": 1000,
+  "nfe": 12,
+  "levels": [
+    1,
+    2,
+    4,
+    6,
+    9,
+    13,
+    18,
+    26,
+    37,
+    50,
+    67,
+    89
+  ],
+  "board_accuracy": 0.961,
+  "legal_rate": 0.961,
+  "clue_consistent_rate": 0.992,
+  "clues_min": 35,
+  "clues_max": 35,
+  "clues_mean": 35.0,
+  "by_clue": {
+    "35": {
+      "n": 1000,
+      "board": 961
+    }
+  },
+  "seconds": 375.23803901672363
+}

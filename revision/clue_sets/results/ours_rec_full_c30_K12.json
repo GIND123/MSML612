@@ -1,0 +1,21 @@
+{
+  "model": "ours, recurrent",
+  "params": "212k",
+  "run": "/home/ubuntu/w/runs/rec1-full-s0",
+  "data": "/home/ubuntu/w/data/sudoku_c30",
+  "split": "test",
+  "n": 1000,
+  "nfe": 12,
+  "seed": 0,
+  "board_accuracy": 0.998,
+  "clues_min": 30,
+  "clues_max": 30,
+  "clues_mean": 30.0,
+  "by_clue": {
+    "30": {
+      "n": 1000,
+      "board": 998
+    }
+  },
+  "seconds": 14.73189640045166
+}

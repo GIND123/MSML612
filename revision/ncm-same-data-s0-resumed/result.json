@@ -1,0 +1,30 @@
+{
+  "n": 1000,
+  "nfe": 12,
+  "board_accuracy": 0.039,
+  "legal_rate": 0.044,
+  "clue_consistent_rate": 0.934,
+  "separator_correct_rate": 1.0,
+  "seed": 0,
+  "training": {
+    "tokenizer": {
+      "steps_completed": 10000,
+      "steps_planned": 10000,
+      "global_batch": 256,
+      "examples_seen": 2560000,
+      "seconds": 1351.3178024291992,
+      "parameters": 14896512,
+      "budget_limited": false
+    },
+    "generator": {
+      "steps_completed": 50000,
+      "steps_planned": 50000,
+      "global_batch": 256,
+      "examples_seen": 12800000,
+      "seconds": 48378.47040629387,
+      "parameters": 25457600,
+      "budget_limited": false
+    }
+  },
+  "comparison_caveat": "Same training/test split; differing architecture, training compute, and training loop."
+}

@@ -1,0 +1,72 @@
+{
+  "experiment": "NCM trained from scratch on our exact training split",
+  "initialization": "random for both codec and generator; no pretrained weights",
+  "upstream_commit": "af2cf6f63d4b4a1f8b0906a16388d6753f240992",
+  "train_examples": 100000,
+  "train_sha256": {
+    "train_puz.npy": "a3a25e429e7f846838249e00def6e94280f06748b9d9a305ad0fd281ba0fb139",
+    "train_sol.npy": "28e94251ef9fd901ca6ebe78415dbb290fc9ec42114f283dd3c07b6eec7b5b96"
+  },
+  "seed": 0,
+  "args": {
+    "upstream": "/home/ubuntu/w/upstream",
+    "data": "/home/ubuntu/w/data/sudoku_hard",
+    "out": "/home/ubuntu/w/out/ncm-same-data-s0-resumed",
+    "seed": 0,
+    "tokenizer_steps": 10000,
+    "generator_steps": 50000,
+    "batch": 256,
+    "micro_batch": 64,
+    "tokenizer_max_seconds": 1800,
+    "train_until": 1796487657.0,
+    "hf_repo": "",
+    "hf_prefix": "Fixes/ncm-same-data-s0",
+    "device": "cuda",
+    "smoke": false,
+    "resume_from": "/home/ubuntu/w/prev"
+  },
+  "paper_budget": {
+    "tokenizer_steps": 10000,
+    "generator_steps": 50000,
+    "global_batch": 1024
+  },
+  "limitations": [
+    "Our training loop around the official inference modules, not the original trainer.",
+    "Global batch 256 rather than published 1024; single seed; hard wall-clock limit.",
+    "Training time and parameter count are not matched to the recurrent baseline.",
+    "Training-only diagnostics; test data used once after final checkpoint."
+  ],
+  "status": "complete_budget_constrained_run",
+  "started_at_epoch": 1796451072.411687,
+  "tokenizer": {
+    "steps_completed": 10000,
+    "steps_planned": 10000,
+    "global_batch": 256,
+    "examples_seen": 2560000,
+    "seconds": 1351.3178024291992,
+    "parameters": 14896512,
+    "budget_limited": false
+  },
+  "tokenizer_train_reconstruction": {
+    "n": 128,
+    "token_accuracy": 1.0,
+    "exact_sequence_accuracy": 1.0
+  },
+  "resumed_from": {
+    "run": "prev",
+    "generator_step": 22405,
+    "previous_generator_seconds": 13520.276058912277,
+    "note": "Tokenizer reused unchanged; generator model, optimizer and RNG state restored."
+  },
+  "generator": {
+    "steps_completed": 50000,
+    "steps_planned": 50000,
+    "global_batch": 256,
+    "examples_seen": 12800000,
+    "seconds": 48378.47040629387,
+    "parameters": 25457600,
+    "budget_limited": false
+  },
+  "training_seconds": 34858.47769236565,
+  "finished_at_epoch": 1796485934.4472394
+}

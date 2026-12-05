@@ -32,9 +32,11 @@ hand-written, the primary benchmark generated rather than downloaded.
 > | **A hard replacement benchmark**, 100k/1k, 21–28 clues, uniqueness re-verified after every cell removal, train/test leakage checked up to digit relabelling | Propagation solves 42.9% of it |
 > | **Classical solver baselines** measured on our own test set | R-MDM compares only against neural baselines |
 > | **Independent reproduction** that recursion substitutes for parameters, at two separate training budgets | Confirms R-MDM |
-> | **The state of the art, measured rather than cited.** The published NCM checkpoints ([arXiv:2610.14162](https://arxiv.org/abs/2610.14162)) scored on our own 1,000 puzzles | 30.40% against our 99.70%, out of distribution for them |
+> | **The state of the art, measured rather than cited.** The published NCM checkpoints ([arXiv:2610.14162](https://arxiv.org/abs/2610.14162)) scored on our own 1,000 puzzles | 30.40% against our 99.70%, out of distribution for them. At their own 30-clue level: 86.6% against our 99.9% ([revision §2](revision/README.md#2-distribution-shift-ncms-own-difficulty-levels)) |
+> | **NCM trained on our data.** The official NCM modules trained from scratch on our training split, for the full 50,000 generator updates | **3.90%** against our 99.70% on the same 1,000 puzzles, with 4.5× our training compute ([revision §1](revision/README.md#1-ncm-trained-on-our-data)) |
+> | **The RRN benchmark, zero-shot.** Our model, trained only on our split, scored on all 18,000 RRN test puzzles (17–34 clues) | **99.91%**; the Recurrent Transformer reports 99.5% after training on RRN ([revision §5](revision/README.md#5-the-rrn-benchmark)) |
 > | ~~**Constraint propagation solves 3.0%** of our benchmark~~ | **Corrected.** Our solver contradicted itself on 875 of 1,000 puzzles. Fixed, it solves **42.90%**, so the margin is 2.3× rather than 33× |
-> | ~~**Input injection** — re-adding the token embedding at every recursion~~ | **Retracted.** Worth **+0.05** in a matched test (§2b). The +5.60 previously claimed here was a batch-size artefact. |
+> | ~~**Input injection** — re-adding the token embedding at every recursion~~ | **Retracted.** Worth **+0.05** in a matched test (§2b), **−0.95** with a second seed per arm. The +5.60 previously claimed here was a batch-size artefact. |
 >
 > **We do not claim to beat R-MDM.** Our 99.70% at 212k parameters and their best
 > Sudoku result — 99.8% valid-puzzle rate at 10.6M — are measured on **different
@@ -58,6 +60,12 @@ coarse-to-fine levels and finishes 12 cells short. Reproduce it with
 [huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion)
 — one archive holding the 1,000-puzzle test set, the 100k training split, the
 seed-0 checkpoints and every run's `result.json`.
+
+**Revision experiments (December 2026)**, run in response to reviewer comments:
+[`revision/README.md`](revision/README.md) here, with weights, test sets and logs in
+[`revision/` on Hugging Face](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision).
+NCM trained on our data to its full schedule, test sets at NCM's own clue counts,
+measured FLOPs, second seeds, and our model on the RRN benchmark.
 
 ## Check every number in one command
 
@@ -199,6 +207,20 @@ class allocation had 3,030 billing-minutes left and one training run at this
 configuration costs ~3,600. This does not rescue the +5.60 — an underpowered test
 is a reason to withdraw a claim, not to keep it.
 
+**Update: a second injection-ON seed.** Trained afterwards on rented compute with
+the same code, data and stopping point ([revision §4a](revision/README.md#4a-input-injection-matched-test-readme-2b-now-n--2-on-both-sides)),
+it brings both arms to n = 2:
+
+| NFE | injection OFF (s0, s1) | injection ON (s0, s1) | OFF mean | ON mean | delta |
+|---|---|---|---|---|---|
+| 1 | 75.7, 8.3 | 89.0, **82.7** | 42.00% | 85.85% | +43.85 |
+| 61 | 97.1, 96.6 | 96.9, **94.9** | 96.85% | 95.90% | **−0.95** |
+
+At the operating point the effect moves from +0.05 to −0.95, inside the seed
+ranges, so the retraction stands. At NFE 1 both ON seeds lie above both OFF seeds,
+which is the pattern described above. Two seeds per arm make it a consistent
+observation, not an established effect.
+
 #### What does survive
 
 Recursion substituting for parameters — R-MDM's central claim — reproduces
@@ -223,9 +245,45 @@ published, so unlike R-MDM it can be *measured* here instead of cited.
 | constraint propagation, corrected | – | – | 42.90% |
 | NCM `sudoku-hard`, published checkpoint | 25M | 12 | **30.40%** |
 | greedy MRV | – | – | 5.90% |
+| NCM, **trained on our training split** (50,000 updates) | 25.5M + 14.9M codec | 12 | **3.90%** |
 
-All four on the same 1,000 puzzles. The harness is in [`ncm/`](ncm/), and it
+All five on the same 1,000 puzzles. The harness is in [`ncm/`](ncm/), and it
 verifies the published export against its own fixtures before scoring anything.
+
+#### NCM trained on our data
+
+The published checkpoints never saw puzzles like ours, so we also trained NCM on
+our split: the official modules (HazyResearch/ncm @ `af2cf6f`), randomly
+initialised, trained by [`ncm/train_same_data.py`](ncm/train_same_data.py) on our
+100,000 training puzzles. The first run stopped at 22,405 of 50,000 generator
+updates; it was resumed from its saved model, optimizer and RNG state to the full
+50,000, at batch 256 against the paper's 1,024. Full write-up:
+[revision §1](revision/README.md#1-ncm-trained-on-our-data).
+
+| test set | clues | published NCM | NCM on our data, 22,405 updates | NCM on our data, 50,000 updates | ours, 1 pass | ours, 61 passes |
+|---|---|---|---|---|---|---|
+| NCM `sudoku-easy` level | 40 | 99.1% | 94.2% | 96.3% | 100.0% | 100.0% |
+| NCM `sudoku-medium` level | 35 | 96.1% | 71.2% | 79.8% | 100.0% | 99.9% |
+| NCM `sudoku-hard` level | 30 | 86.6% | 26.7% | 36.6% | 99.9% | 99.9% |
+| **our benchmark** | 21–28 | 30.4% | 2.2% | **3.9%** | 97.3% | **99.7%** |
+
+The 40/35/30-clue sets are 1,000 puzzles each, made by
+[`ncm/make_clue_sets.py`](ncm/make_clue_sets.py) with our sampler and uniqueness
+check and disjoint from our training split. The published checkpoints reproduce
+their paper's numbers on them (99.5 / 96.5 / 86.1 reported). Our model scores
+99.9–100% at every NCM level, including NCM's own training distribution at
+30 clues, from one pass.
+
+Compute did not favour us. Measured with `torch.utils.flop_counter`
+([`ncm/count_flops.py`](ncm/count_flops.py)), NCM trained on our data used
+**0.94 EFLOP**, 4.5× our 0.21 EFLOP; the paper's batch-1,024 budget would be 18×.
+At inference NCM costs 22.4 GFLOP per puzzle, ours 2.3 at one pass and 27.2 at
+12 ([revision §3](revision/README.md#3-compute-measured)).
+
+**What this does not show.** It is our training loop around the official modules,
+not the authors' trainer, at a quarter of their batch size and one seed. It
+removes the different-training-data confound, not every difference, and it does
+not establish what NCM reaches with its authors' own recipe.
 
 **This is not a claim to beat NCM.** Their checkpoints were trained on 30–40 clue
 puzzles and ours carry 21–28, so they are evaluated well outside their training
@@ -442,11 +500,21 @@ R = 32 training (§5); unlike injection, it is load-bearing — removing it cost
 | Recurrent Transformer | 99.5% | RRN, 17–34 clues | 211k | Yang et al., 2023 |
 | Recurrent Transformer | 96.7% | RRN hardest, 17 clues | 211k | Yang et al., 2023 |
 | **this work** | **99.70%** | **ours, 20–30 clues** | **212k** | — |
+| **this work, zero-shot** | **99.91%** | RRN, 17–34 clues (18,000 test puzzles) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
+| **this work, zero-shot** | **99.30%** | RRN hardest, 17 clues (1,000) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 
 **Not directly comparable.** Our 20–30 clue range sits inside the Recurrent
 Transformer's 17–34 range but excludes the hardest 17-clue instances. At matched
 parameter count (212k vs 211k) the result is *competitive*. The SATNet split is
 not used because constraint propagation alone solves 100% of it.
+
+**On RRN's own test split** the comparison is closer. The `rec1-full-s0`
+checkpoint, trained only on our 20–30 clue puzzles and never shown an RRN puzzle,
+solves 99.91% of the 18,000 RRN test boards at 61 passes and 99.69% at one, and
+99.30% of the 17-clue boards. Those are our measurements set against their
+reported numbers; we did not rerun their models. Scored with
+[`ncm/eval_ours.py`](ncm/eval_ours.py) on arrays built by
+[`ncm/convert_rrn.py`](ncm/convert_rrn.py).
 
 ## 9. Limitations
 
@@ -459,23 +527,34 @@ not used because constraint propagation alone solves 100% of it.
   comparable and we do not compare them.
 
 - **Distribution mismatch** with all published numbers (§8). Not a SOTA claim.
+  Narrowed since: our model on RRN's own test split, and test sets at NCM's own
+  clue counts ([revision §2, §5](revision/README.md)). Neither published model was
+  rerun by us.
+- **NCM trained on our data is our training loop** around the official modules,
+  at batch 256 rather than the paper's 1,024, with one seed. It removes the
+  training-data confound, not every difference.
 - ~~Input injection is not separated from weight sharing.~~ ~~**Closed**: injection
   is worth +5.60.~~ **Reopened, then resolved against us.** The matched test (§2b)
-  puts input injection at **+0.05** once R-MDM's step embedding is present. The
-  +5.60 was an artefact of a 4× batch-size difference between the two arms. The
-  claim is withdrawn.
+  puts input injection at **+0.05** once R-MDM's step embedding is present, and
+  at **−0.95** with a second seed per arm. The +5.60 was an artefact of a 4×
+  batch-size difference between the two arms. The claim is withdrawn.
 - **The direct-classifier reproduction failed** (31% vs 99.5% published). Not
-  used as evidence; reported so the gap is visible.
+  used as evidence; reported so the gap is visible. It is still unexplained; the
+  comparison with the Recurrent Transformer now rests on its own benchmark instead
+  (§8).
 - ~~`feed-forward 32L` is n = 2 but highly unstable (94.5 / 83.4).~~ **Not a seed
   effect at all**: 94.5 is batch 256 and 83.4 is batch 64. They are two budgets,
   not two seeds, and pooling them produced the false "depth is worth nothing"
   conclusion (§4). Each is n = 1 at its own budget.
-- **Several arms are n = 1**, and the injection-ON arm of §2b is n = 1. Two seeds
-  of one configuration differ by up to 67 points at NFE 1 and 0.5 at NFE 61, so
-  low-NFE numbers in this report carry little information.
+- **Several arms are n = 1.** The injection-ON arm of §2b now has a second seed,
+  and a second seed of the 32-layer @bs256 arm is in
+  [revision §4](revision/README.md#4-additional-seeds). Two seeds of one
+  configuration differ by up to 67 points at NFE 1 and 0.5 at NFE 61, so low-NFE
+  numbers in this report carry little information.
 - **Compute exhausted.** 3,030 of 3,000,000 billing-minutes remained at the end;
-  one further training run costs ~3,600. The open questions below cannot be
-  closed with the allocation available.
+  one further training run costs ~3,600. The revision experiments in
+  [`revision/`](revision/README.md) ran afterwards on one rented A100, capped at
+  $50.
 - Sudoku only. Whether recurrence transfers to other constraint families is
   untested here.
 
@@ -628,6 +707,30 @@ python src/plot_rmdm.py                                       # -> sud_fig9_rmdm
 of our runs hit the wall clock at step 80,000 and never reached the trainer's
 evaluation block. **Keep the batch size identical across arms** — the retracted
 +5.60 came from comparing arms trained at batch 256 and batch 64 (§4).
+
+**The revision experiments** ([`revision/README.md`](revision/README.md)). NCM's
+modules come from [HazyResearch/ncm](https://github.com/HazyResearch/ncm) at
+`af2cf6f`; the RRN zip is linked in [`ncm/convert_rrn.py`](ncm/convert_rrn.py).
+
+```bash
+# NCM trained on our split (add --resume-from <run> to continue a stopped run)
+python ncm/train_same_data.py --upstream ../ncm --data data/sudoku_hard \
+    --out runs/ncm-same-data-s0 --batch 256 --micro-batch 64 --train-until "$DEADLINE"
+for c in 40 35 30; do                                   # test sets at NCM's clue counts
+  python ncm/make_clue_sets.py --clues $c --n 1000 --out data/sudoku_c$c \
+      --train_sol data/sudoku_hard/train_sol.npy
+  python ncm/eval_same_data.py --upstream ../ncm --run runs/ncm-same-data-s0 \
+      --data data/sudoku_c$c --out revision/clue_sets/results/ncm_same_data_c$c.json
+  python ncm/eval_ours.py --run runs/rec1-full-s0 --data data/sudoku_c$c --passes 61 --device cuda
+done
+python ncm/count_flops.py --upstream ../ncm --ours runs/rec1-full-s0 \
+    --ncm-config runs/ncm-same-data-s0/config.yaml --data data/sudoku_hard \
+    --out revision/compute/compute_flops.json
+# RRN benchmark, zero-shot
+python ncm/convert_rrn.py --src sudoku-hard --out data/rrn
+python ncm/eval_ours.py --run runs/rec1-full-s0 --data data/rrn --passes 61 --device cuda
+python revision/build_readme.py revision                # tables, from the JSON files
+```
 
 ---
 

@@ -65,6 +65,13 @@ also overwrote a given clue on 0.9% of puzzles, which our decoder cannot do.
 Running this end to end takes about seven minutes on CPU for NCM and about
 eighty seconds on a laptop GPU for ours.
 
+**NCM trained on our data.** `train_same_data.py` trains the official modules
+from scratch on our 100k training split ([`SAME_DATA_TRAINING.md`](SAME_DATA_TRAINING.md)).
+Run to its full 50,000 generator updates at batch 256, it solves **3.9%** of the
+same 1,000 puzzles, and 96.3 / 79.8 / 36.6% of the 40 / 35 / 30-clue sets, where
+ours scores 99.9-100%. Tables, compute and weights:
+[`../revision/README.md`](../revision/README.md).
+
 ## Usage
 
 ```bash
@@ -101,6 +108,11 @@ Requirements beyond the repository's own: `onnx`, `onnxruntime`,
 | `run_ncm.py` | scores one checkpoint over one test set, writes JSON |
 | `make_clue_sets.py` | test sets at a fixed clue count, uniqueness verified per removal |
 | `compare.py` | tabulates finished runs |
+| `train_same_data.py` | trains NCM's modules from scratch on our split; `--resume-from` continues a stopped run |
+| `eval_same_data.py` | scores a `train_same_data.py` run on another test set |
+| `count_flops.py` | measured training and inference FLOPs, ours and NCM |
+| `convert_rrn.py` | RRN `sudoku-hard` CSVs to this repository's arrays |
+| `eval_ours.py` | scores one of our checkpoints, same JSON shape as `run_ncm.py` |
 
 ## Reporting notes
 

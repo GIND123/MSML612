@@ -1,0 +1,11 @@
+{
+  "n": 1000,
+  "nfe": 12,
+  "board_accuracy": 0.022,
+  "legal_rate": 0.022,
+  "clue_consistent_rate": 0.942,
+  "separator_correct_rate": 1.0,
+  "run": "prev",
+  "generator_step": 22405,
+  "test_set": "sudoku_hard"
+}

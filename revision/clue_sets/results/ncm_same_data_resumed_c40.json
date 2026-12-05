@@ -1,0 +1,11 @@
+{
+  "n": 1000,
+  "nfe": 12,
+  "board_accuracy": 0.963,
+  "legal_rate": 0.964,
+  "clue_consistent_rate": 0.999,
+  "separator_correct_rate": 1.0,
+  "run": "ncm-same-data-s0-resumed",
+  "generator_step": 50000,
+  "test_set": "sudoku_c40"
+}

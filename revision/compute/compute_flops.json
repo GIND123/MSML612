@@ -1,0 +1,25 @@
+{
+  "counter": "torch.utils.flop_counter.FlopCounterMode",
+  "batch": 256,
+  "ours_train_step": 1740820709376,
+  "ours_train_steps": 120000,
+  "ours_infer_per_puzzle": {
+    "1": 2266693632,
+    "12": 27200323584,
+    "61": 131468230656
+  },
+  "ours_params": 211968,
+  "ncm_tokenizer_step": 355454025728,
+  "ncm_generator_step": 18771248939008,
+  "ncm_infer_per_puzzle": 22388792320,
+  "ncm_params": {
+    "generator": 25457600,
+    "codec": 14896512
+  },
+  "training_total_eflop": {
+    "ours_rec1_full_120k": 0.20889848512512,
+    "ncm_our_data_22405": 0.42412437273575426,
+    "ncm_our_data_50000": 0.94211698720768,
+    "ncm_paper_budget_batch1024": 3.76846794883072
+  }
+}
