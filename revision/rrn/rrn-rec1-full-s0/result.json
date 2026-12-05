@@ -1,0 +1,32 @@
+{
+  "args": {
+    "mode": "full",
+    "all_cells": false,
+    "objective": "diffusion",
+    "K": 8,
+    "lam": 1.0,
+    "pe": "ape",
+    "recurrent": true,
+    "R": 32,
+    "step_embed": false,
+    "no_inject": false,
+    "no_deep_sup": false,
+    "R_infer": 64,
+    "root": "data/sudoku",
+    "hard": "/home/ubuntu/w/data/rrn",
+    "augment": true,
+    "d": 128,
+    "layers": 1,
+    "heads": 4,
+    "bs": 256,
+    "steps": 120000,
+    "lr": 0.0003,
+    "warmup": 3000,
+    "seed": 0,
+    "eval_bs": 250,
+    "ckpt_every": 10000,
+    "out": "/home/ubuntu/w/runs/rrn-rec1-full-s0",
+    "skip_final_eval": true
+  },
+  "decode": {}
+}

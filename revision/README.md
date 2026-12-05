@@ -4,7 +4,7 @@ Experiments run in December 2026 in response to reviewer comments, on one rented
 
 Weights, test-set arrays and logs: [huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision). Code: [github.com/GIND123/MSML612](https://github.com/GIND123/MSML612).
 
-> **Still training:** our model trained on RRN, 32-layer seed 1. Those cells read *running* and are filled in when the run finishes.
+> **Still training:** 32-layer seed 1. Those cells read *running* and are filled in when the run finishes.
 
 | reviewer issue | what was run | section |
 |---|---|---|
@@ -91,9 +91,9 @@ RRN's `sudoku-hard` split (Palm et al., NeurIPS 2018): 180k train / 18k test, 17
 
 | model | trained on | params | 1 pass | 12 passes | 61 passes |
 |---|---|---|---|---|---|
-| ours `rec1-full-s0`, **zero-shot** | our benchmark only (20–30 clues) | 212k | 99.7% | – | **99.9%** |
-| ours, same recipe (120k steps, batch 256) | RRN train (180k) | 212k | *running* | *running* | *running* |
-| Recurrent Transformer (Yang et al., 2023), reported | RRN train | 211k | – | – | 99.5% |
+| ours `rec1-full-s0`, **zero-shot** | our benchmark only (20–30 clues) | 212k | 99.69% | – | **99.91%** |
+| ours, same recipe (120k steps, batch 256) | RRN train (180k) | 212k | 99.61% | 99.80% | 99.88% |
+| Recurrent Transformer (Yang et al., 2023), reported | RRN train | 211k | – | – | 99.50% |
 | Recurrent Transformer, reported, 17-clue puzzles only (as in README §8) | RRN train | 211k | – | – | 96.7% |
 
 By clue count, zero-shot (board accuracy %, 1,000 puzzles per column):
@@ -103,7 +103,17 @@ By clue count, zero-shot (board accuracy %, 1,000 puzzles per column):
 | 1 | 97.2 | 98.6 | 99.8 | 100.0 | 99.6 | 99.9 | 100.0 | 99.8 | 99.9 | 99.9 | 100.0 | 99.9 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 | 99.9 |
 | 61 | 99.3 | 99.9 | 99.9 | 100.0 | 99.9 | 100.0 | 99.8 | 100.0 | 100.0 | 100.0 | 100.0 | 99.9 | 99.9 | 99.9 | 100.0 | 100.0 | 100.0 | 99.9 |
 
+By clue count, trained on RRN (board accuracy %, 1,000 puzzles per column):
+
+| passes | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 97.1 | 98.6 | 99.0 | 99.3 | 99.6 | 99.8 | 99.9 | 100.0 | 99.9 | 99.9 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 |
+| 12 | 98.2 | 99.3 | 99.4 | 99.9 | 99.9 | 100.0 | 100.0 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 |
+| 61 | 98.8 | 99.8 | 99.6 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 | 100.0 | 99.9 | 100.0 | 100.0 | 99.9 | 99.9 | 100.0 | 100.0 | 100.0 | 100.0 |
+
 The zero-shot model never saw an RRN puzzle and never trained on fewer than 20 clues, yet holds 99.3% on the 17-clue puzzles at 61 passes. The comparison with the Recurrent Transformer is between our measurement and their reported number on the same test split; we did not rerun their model. It does not explain why our reimplementation of their classifier failed, which remains open.
+
+Trained on RRN's own 180,000 training puzzles, with the same recipe and step count, the model solves 99.88% at 61 passes and 98.8% of the 17-clue puzzles, against 99.91% and 99.3% zero-shot: 22 and 16 failures out of 18,000. Training on the benchmark's own distribution, its 17–19-clue puzzles included, buys nothing measurable; with one seed per arm a gap of 6 puzzles is not a difference. The recipe needed no retuning to move to a new puzzle distribution.
 
 ## 6. Weights that no longer exist
 

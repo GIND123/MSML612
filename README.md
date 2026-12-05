@@ -34,7 +34,7 @@ hand-written, the primary benchmark generated rather than downloaded.
 > | **Independent reproduction** that recursion substitutes for parameters, at two separate training budgets | Confirms R-MDM |
 > | **The state of the art, measured rather than cited.** The published NCM checkpoints ([arXiv:2610.14162](https://arxiv.org/abs/2610.14162)) scored on our own 1,000 puzzles | 30.40% against our 99.70%, out of distribution for them. At their own 30-clue level: 86.6% against our 99.9% ([revision §2](revision/README.md#2-distribution-shift-ncms-own-difficulty-levels)) |
 > | **NCM trained on our data.** The official NCM modules trained from scratch on our training split, for the full 50,000 generator updates | **3.90%** against our 99.70% on the same 1,000 puzzles, with 4.5× our training compute ([revision §1](revision/README.md#1-ncm-trained-on-our-data)) |
-> | **The RRN benchmark, zero-shot.** Our model, trained only on our split, scored on all 18,000 RRN test puzzles (17–34 clues) | **99.91%**; the Recurrent Transformer reports 99.5% after training on RRN ([revision §5](revision/README.md#5-the-rrn-benchmark)) |
+> | **The RRN benchmark, zero-shot.** Our model, trained only on our split, scored on all 18,000 RRN test puzzles (17–34 clues) | **99.91%**; trained on RRN instead, 99.88%. The Recurrent Transformer reports 99.5% after training on RRN ([revision §5](revision/README.md#5-the-rrn-benchmark)) |
 > | ~~**Constraint propagation solves 3.0%** of our benchmark~~ | **Corrected.** Our solver contradicted itself on 875 of 1,000 puzzles. Fixed, it solves **42.90%**, so the margin is 2.3× rather than 33× |
 > | ~~**Input injection** — re-adding the token embedding at every recursion~~ | **Retracted.** Worth **+0.05** in a matched test (§2b), **−0.95** with a second seed per arm. The +5.60 previously claimed here was a batch-size artefact. |
 >
@@ -502,6 +502,8 @@ R = 32 training (§5); unlike injection, it is load-bearing — removing it cost
 | **this work** | **99.70%** | **ours, 20–30 clues** | **212k** | — |
 | **this work, zero-shot** | **99.91%** | RRN, 17–34 clues (18,000 test puzzles) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 | **this work, zero-shot** | **99.30%** | RRN hardest, 17 clues (1,000) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
+| this work, trained on RRN | 99.88% | RRN, 17–34 clues (18,000 test puzzles) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
+| this work, trained on RRN | 98.80% | RRN hardest, 17 clues (1,000) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 
 **Not directly comparable.** Our 20–30 clue range sits inside the Recurrent
 Transformer's 17–34 range but excludes the hardest 17-clue instances. At matched
@@ -511,8 +513,10 @@ not used because constraint propagation alone solves 100% of it.
 **On RRN's own test split** the comparison is closer. The `rec1-full-s0`
 checkpoint, trained only on our 20–30 clue puzzles and never shown an RRN puzzle,
 solves 99.91% of the 18,000 RRN test boards at 61 passes and 99.69% at one, and
-99.30% of the 17-clue boards. Those are our measurements set against their
-reported numbers; we did not rerun their models. Scored with
+99.30% of the 17-clue boards. Retrained on RRN's own 180k training puzzles with
+the same recipe, it solves 99.88% and 98.80%: 22 failures against 16, no gain
+from training on the benchmark's distribution (one seed each). Those are our
+measurements set against their reported numbers; we did not rerun their models. Scored with
 [`ncm/eval_ours.py`](ncm/eval_ours.py) on arrays built by
 [`ncm/convert_rrn.py`](ncm/convert_rrn.py).
 
@@ -732,9 +736,13 @@ done
 python ncm/count_flops.py --upstream ../ncm --ours runs/rec1-full-s0 \
     --ncm-config runs/ncm-same-data-s0/config.yaml --data data/sudoku_hard \
     --out revision/compute/compute_flops.json
-# RRN benchmark, zero-shot
+# RRN benchmark: zero-shot, then trained on RRN's split
 python ncm/convert_rrn.py --src sudoku-hard --out data/rrn
 python ncm/eval_ours.py --run runs/rec1-full-s0 --data data/rrn --passes 61 --device cuda
+python src/train_sudoku.py --recurrent --R 32 --R_infer 64 --mode full --pe ape \
+    --hard data/rrn --augment --d 128 --layers 1 --heads 4 --bs 256 --steps 120000 \
+    --lr 3e-4 --warmup 3000 --K 8 --lam 1.0 --seed 0 --skip_final_eval --out runs/rrn-rec1-full-s0
+python ncm/eval_ours.py --run runs/rrn-rec1-full-s0 --data data/rrn --passes 61 --device cuda
 python revision/build_readme.py revision                # tables, from the JSON files
 ```
 

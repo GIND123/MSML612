@@ -27,6 +27,10 @@ def acc(d, key="board_accuracy"):
     return "*running*" if d is None else f"{100 * d[key]:.1f}%"
 
 
+def acc2(d):
+    return "*running*" if d is None else f"{100 * d['board_accuracy']:.2f}%"
+
+
 def code(path):
     return f"[`{path}`]({GH}/{path})"
 
@@ -187,9 +191,9 @@ L += ["## 5. The RRN benchmark", "",
       "so instead of comparing against our reimplementation we put our model on their benchmark. "
       "Scored by " + code("ncm/eval_ours.py") + ": a board counts only if all 81 cells match the given solution.", "",
       "| model | trained on | params | 1 pass | 12 passes | 61 passes |", "|---|---|---|---|---|---|",
-      f"| ours `rec1-full-s0`, **zero-shot** | our benchmark only (20–30 clues) | 212k | {acc(rrn_zs[1])} | – | **{acc(rrn_zs[61])}** |",
-      f"| ours, same recipe (120k steps, batch 256) | RRN train (180k) | 212k | {acc(rrn_tr[1])} | {acc(rrn_tr[12])} | {acc(rrn_tr[61])} |",
-      "| Recurrent Transformer (Yang et al., 2023), reported | RRN train | 211k | – | – | 99.5% |",
+      f"| ours `rec1-full-s0`, **zero-shot** | our benchmark only (20–30 clues) | 212k | {acc2(rrn_zs[1])} | – | **{acc2(rrn_zs[61])}** |",
+      f"| ours, same recipe (120k steps, batch 256) | RRN train (180k) | 212k | {acc2(rrn_tr[1])} | {acc2(rrn_tr[12])} | {acc2(rrn_tr[61])} |",
+      "| Recurrent Transformer (Yang et al., 2023), reported | RRN train | 211k | – | – | 99.50% |",
       "| Recurrent Transformer, reported, 17-clue puzzles only (as in README §8) | RRN train | 211k | – | – | 96.7% |", ""]
 for name, d in (("zero-shot", rrn_zs), ("trained on RRN", rrn_tr)):
     rows = [(K, d[K]) for K in sorted(d) if d[K] and "by_clue" in d[K]]
@@ -208,6 +212,16 @@ if rrn_zs[61]:
           "Transformer is between our measurement and their reported number on the same test split; "
           "we did not rerun their model. It does not explain why our reimplementation of their "
           "classifier failed, which remains open.", ""]
+if rrn_zs[61] and rrn_tr[61]:
+    fails = lambda d: sum(v["n"] - v["board"] for v in d["by_clue"].values())
+    c17 = lambda d: 100 * d["by_clue"]["17"]["board"] / d["by_clue"]["17"]["n"]
+    ft, fz = fails(rrn_tr[61]), fails(rrn_zs[61])
+    L += [f"Trained on RRN's own 180,000 training puzzles, with the same recipe and step count, the model "
+          f"solves {acc2(rrn_tr[61])} at 61 passes and {c17(rrn_tr[61]):.1f}% of the 17-clue puzzles, against "
+          f"{acc2(rrn_zs[61])} and {c17(rrn_zs[61]):.1f}% zero-shot: {ft} and {fz} failures out of 18,000. "
+          "Training on the benchmark's own distribution, its 17–19-clue puzzles included, buys nothing "
+          f"measurable; with one seed per arm a gap of {abs(ft - fz)} puzzles is not a difference. "
+          "The recipe needed no retuning to move to a new puzzle distribution.", ""]
 
 # ---------------------------------------------------------------- 6
 lost = J("lost_weights", "manifest.json")
