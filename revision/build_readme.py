@@ -59,7 +59,8 @@ L += ["| reviewer issue | what was run | section |", "|---|---|---|",
       "| The published NCM was evaluated out of distribution (30.4%) | Test sets at NCM's own clue counts (40 / 35 / 30); every model scored on them | [2](#2-distribution-shift-ncms-own-difficulty-levels) |",
       "| Unequal training and inference budgets | Training and inference FLOPs measured for both models | [3](#3-compute-measured) |",
       "| Limited seeds | Second seed of the injection-ON arm (README §2b) and of the 32-layer arm | [4](#4-additional-seeds) |",
-      "| Failed reproduction of the Recurrent Transformer (31% vs 99.5%) | Our model on the RRN benchmark the Recurrent Transformer reports on | [5](#5-the-rrn-benchmark) |", ""]
+      "| Failed reproduction of the Recurrent Transformer (31% vs 99.5%) | Our model on the RRN benchmark the Recurrent Transformer reports on | [5](#5-the-rrn-benchmark) |",
+      "| `sudh-full-s0/model.pt` missing | Searched Zaratan; documented which weights are gone and published the surviving logs | [6](#6-weights-that-no-longer-exist) |", ""]
 
 # ---------------------------------------------------------------- 1
 L += ["## 1. NCM trained on our data", "",
@@ -208,6 +209,30 @@ if rrn_zs[61]:
           "we did not rerun their model. It does not explain why our reimplementation of their "
           "classifier failed, which remains open.", ""]
 
+# ---------------------------------------------------------------- 6
+lost = J("lost_weights", "manifest.json")
+if lost:
+    alloc = lost["zaratan_allocation_2026_12_05"]
+    L += ["## 6. Weights that no longer exist", "",
+          f"`model.pt` was deleted from Zaratan scratch on 18 September 2026 for **{len(lost['runs'])} runs**, "
+          "including both seeds of the 37.9M feed-forward baseline (`sudh-full-s0`, `sudh-full-s1`). Every one of "
+          "these training logs records the weights being saved, and no copy remains in our scratch or home "
+          "directories or the SHELL archive (searched 5 December 2026). Each run's `result.json` survives, "
+          "byte-identical to the copy already in this Hugging Face repository under `runs/<run>/result.json`. The "
+          "README's numbers for these arms were computed before the deletion. What is lost is the ability to "
+          "score these baselines on new test sets: none of them appears in §2 or §5.", "",
+          f"They cannot be retrained on Zaratan: on 5 December the class allocation's limit was "
+          f"{alloc['GrpTRESMins_billing']:,} billing-minutes against {alloc['RawUsage_minutes']:,.0f} used. "
+          "Training `sudh-full-s0` originally took 3 h 24 min on an H100.", "",
+          "| run | width, layers, batch, steps | best board | Slurm job | GPU time | log |",
+          "|---|---|---|---|---|---|"]
+    for r in lost["runs"]:
+        c = r["config"]
+        bb = f"{100 * r['best_board']:.1f}%" if r["best_board"] is not None else "scored separately"
+        L.append(f"| `{r['run']}` | {c['d']}, {c['layers']}, {c['bs']}, {c['steps']:,} | {bb} | "
+                 f"{r['slurm_job']} ({r['partition']}) | {r['elapsed']} | [log]({HFB}/lost_weights/{r['log']}) |")
+    L.append("")
+
 # ---------------------------------------------------------------- notes + files
 L += ["## Problems found and fixed during these runs", "",
       "- **Clue-set generator reproduced the training split.** `make_clue_sets.py` defaulted to seed 0, and "
@@ -234,6 +259,8 @@ L += ["## Problems found and fixed during these runs", "",
       "| `rrn/` | §5 results, with per-clue breakdowns | both |",
       f"| `rrn/rrn-rec1-full-s0/` | §5 trained-on-RRN weights | [HF]({HFR}/rrn) |",
       f"| `logs/` | training and evaluation logs | [HF]({HFR}/logs) |",
+      "| `lost_weights/manifest.json` | §6: runs whose weights were deleted, with job records | both |",
+      f"| `lost_weights/logs/` | §6: their original training logs | [HF]({HFR}/lost_weights/logs) |",
       f"| `code/` | copies of the scripts as run | [HF]({HFR}/code); originals in [GitHub]({GH.rsplit('/blob', 1)[0]}) |", ""]
 (R / "README.md").write_text("\n".join(L))
 print("README written,", len(L), "lines;", "running:", running or "none")

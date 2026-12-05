@@ -13,6 +13,7 @@ Weights, test-set arrays and logs: [huggingface.co/GOVINDFROM/parallel-consisten
 | Unequal training and inference budgets | Training and inference FLOPs measured for both models | [3](#3-compute-measured) |
 | Limited seeds | Second seed of the injection-ON arm (README §2b) and of the 32-layer arm | [4](#4-additional-seeds) |
 | Failed reproduction of the Recurrent Transformer (31% vs 99.5%) | Our model on the RRN benchmark the Recurrent Transformer reports on | [5](#5-the-rrn-benchmark) |
+| `sudh-full-s0/model.pt` missing | Searched Zaratan; documented which weights are gone and published the surviving logs | [6](#6-weights-that-no-longer-exist) |
 
 ## 1. NCM trained on our data
 
@@ -104,6 +105,31 @@ By clue count, zero-shot (board accuracy %, 1,000 puzzles per column):
 
 The zero-shot model never saw an RRN puzzle and never trained on fewer than 20 clues, yet holds 99.3% on the 17-clue puzzles at 61 passes. The comparison with the Recurrent Transformer is between our measurement and their reported number on the same test split; we did not rerun their model. It does not explain why our reimplementation of their classifier failed, which remains open.
 
+## 6. Weights that no longer exist
+
+`model.pt` was deleted from Zaratan scratch on 18 September 2026 for **16 runs**, including both seeds of the 37.9M feed-forward baseline (`sudh-full-s0`, `sudh-full-s1`). Every one of these training logs records the weights being saved, and no copy remains in our scratch or home directories or the SHELL archive (searched 5 December 2026). Each run's `result.json` survives, byte-identical to the copy already in this Hugging Face repository under `runs/<run>/result.json`. The README's numbers for these arms were computed before the deletion. What is lost is the ability to score these baselines on new test sets: none of them appears in §2 or §5.
+
+They cannot be retrained on Zaratan: on 5 December the class allocation's limit was 902,901 billing-minutes against 902,902 used. Training `sudh-full-s0` originally took 3 h 24 min on an H100.
+
+| run | width, layers, batch, steps | best board | Slurm job | GPU time | log |
+|---|---|---|---|---|---|
+| `abl-deep32L-s0` | 128, 32, 256, 120,000 | 94.5% | 22381985_2 (gpu-h100) | 02:41:58 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/abl-deep32L-s0.abl-22381985_2.out) |
+| `abl-nodeepsup-s0` | 128, 1, 256, 120,000 | 97.3% | 22381985_0 (gpu-h100) | 02:47:11 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/abl-nodeepsup-s0.abl-22381985_0.out) |
+| `abl-nodeepsup-s1` | 128, 1, 256, 120,000 | 98.2% | 22381985_1 (gpu-h100) | 02:46:57 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/abl-nodeepsup-s1.abl-22381985_1.out) |
+| `base-ar-s0` | 128, 12, 256, 120,000 | scored separately | 22382147_4 (gpu-h100) | 00:35:38 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/base-ar-s0.base-22382147_4.out) |
+| `base-directrec-s0` | 128, 1, 256, 120,000 | 40.9% | 22382147_0 (gpu-h100) | 01:41:23 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/base-directrec-s0.base-22382147_0.out) |
+| `base-directrec-s1` | 128, 1, 256, 120,000 | 6.6% | 22382147_1 (gpu-h100) | 01:39:19 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/base-directrec-s1.base-22382147_1.out) |
+| `fix-arprefix-s0` | 128, 12, 256, 110,000 | scored separately | 22385574_2 (gpu-h100) | 01:14:17 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/fix-arprefix-s0.fix-22385574_2.out) |
+| `fix-directall-s0` | 128, 1, 256, 110,000 | 55.1% | 22385574_0 (gpu-h100) | 01:33:44 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/fix-directall-s0.fix-22385574_0.out) |
+| `fix-directall-s1` | 128, 1, 256, 110,000 | 21.4% | 22385574_1 (gpu-h100) | 01:33:25 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/fix-directall-s1.fix-22385574_1.out) |
+| `inj-deep32L-s1` | 128, 32, 64, 110,000 | 83.4% | 22389576_2 (gpu-a100_1g.5gb) | 05:58:05 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/inj-deep32L-s1.inj-22389576_2.out) |
+| `inj-noinject-s0` | 128, 1, 64, 110,000 | 95.2% | 22397518_0 (gpu-a100_1g.5gb) | 01:05:45 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/inj-noinject-s0.inj-22397518_0.out) |
+| `inj-noinject-s1` | 128, 1, 64, 110,000 | 93.0% | 22397518_1 (gpu-a100_1g.5gb) | 01:03:59 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/inj-noinject-s1.inj-22397518_1.out) |
+| `sudh-full-s0` | 512, 12, 256, 150,000 | 88.3% | 22374415_2 (gpu-h100) | 03:23:35 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/sudh-full-s0.sudhard-22374415_2.out) |
+| `sudh-full-s1` | 512, 12, 256, 150,000 | 89.5% | 22374415_3 (gpu-h100) | 03:24:12 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/sudh-full-s1.sudhard-22374415_3.out) |
+| `sudh-mdlm-s0` | 512, 12, 256, 150,000 | 89.0% | 22374415_0 (gpu-h100) | 01:47:58 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/sudh-mdlm-s0.sudhard-22374415_0.out) |
+| `sudh-mdlm-s1` | 512, 12, 256, 150,000 | 87.3% | 22374415_1 (gpu-h100) | 01:47:59 | [log](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/blob/main/revision/lost_weights/logs/sudh-mdlm-s1.sudhard-22374415_1.out) |
+
 ## Problems found and fixed during these runs
 
 - **Clue-set generator reproduced the training split.** `make_clue_sets.py` defaulted to seed 0, and `gen_hard_sudoku.py` drew the training split from seeds 0–100,999 with the same solution sampler, so every generated solution was a training solution. The leakage assertion caught it before anything was scored; the default is now 1,000,000 × clues.
@@ -126,4 +152,6 @@ The zero-shot model never saw an RRN puzzle and never trained on fewer than 20 c
 | `rrn/` | §5 results, with per-clue breakdowns | both |
 | `rrn/rrn-rec1-full-s0/` | §5 trained-on-RRN weights | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/rrn) |
 | `logs/` | training and evaluation logs | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/logs) |
+| `lost_weights/manifest.json` | §6: runs whose weights were deleted, with job records | both |
+| `lost_weights/logs/` | §6: their original training logs | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/lost_weights/logs) |
 | `code/` | copies of the scripts as run | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/code); originals in [GitHub](https://github.com/GIND123/MSML612) |

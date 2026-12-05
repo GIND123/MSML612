@@ -555,6 +555,12 @@ reported numbers; we did not rerun their models. Scored with
   one further training run costs ~3,600. The revision experiments in
   [`revision/`](revision/README.md) ran afterwards on one rented A100, capped at
   $50.
+- **Weights for 16 baseline and ablation runs no longer exist**, including both
+  seeds of the 37.9M feed-forward baseline (`sudh-full-s0/s1`). They were deleted
+  from scratch on 18 September; result files and training logs survive and are
+  published ([revision §6](revision/README.md#6-weights-that-no-longer-exist)).
+  The numbers stand, but these baselines cannot be scored on new test sets, which
+  is why none of them appears on the RRN or clue-count sets.
 - Sudoku only. Whether recurrence transfers to other constraint families is
   untested here.
 

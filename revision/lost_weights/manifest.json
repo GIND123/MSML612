@@ -1,0 +1,341 @@
+{
+ "note": "model.pt for these 16 runs was deleted from Zaratan scratch on 2026-09-18 (run-folder mtime 11:10). Each training log records the weights being saved; result.json survives and is byte-identical to the copy at runs/<run>/result.json in the Hugging Face repository.",
+ "zaratan_allocation_2026_12_05": {
+  "GrpTRESMins_billing": 902901,
+  "RawUsage_minutes": 902901.7
+ },
+ "runs": [
+  {
+   "run": "abl-deep32L-s0",
+   "slurm_job": "22381985_2",
+   "partition": "gpu-h100",
+   "elapsed": "02:41:58",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T13:14:19",
+   "config": {
+    "mode": "full",
+    "d": 128,
+    "layers": 32,
+    "R": 32,
+    "bs": 256,
+    "steps": 120000,
+    "seed": 0
+   },
+   "best_board": 0.945,
+   "log": "logs/abl-deep32L-s0.abl-22381985_2.out",
+   "result_json": "runs/abl-deep32L-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "abl-nodeepsup-s0",
+   "slurm_job": "22381985_0",
+   "partition": "gpu-h100",
+   "elapsed": "02:47:11",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T13:18:29",
+   "config": {
+    "mode": "full",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 256,
+    "steps": 120000,
+    "seed": 0
+   },
+   "best_board": 0.973,
+   "log": "logs/abl-nodeepsup-s0.abl-22381985_0.out",
+   "result_json": "runs/abl-nodeepsup-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "abl-nodeepsup-s1",
+   "slurm_job": "22381985_1",
+   "partition": "gpu-h100",
+   "elapsed": "02:46:57",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T13:18:15",
+   "config": {
+    "mode": "full",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 256,
+    "steps": 120000,
+    "seed": 1
+   },
+   "best_board": 0.982,
+   "log": "logs/abl-nodeepsup-s1.abl-22381985_1.out",
+   "result_json": "runs/abl-nodeepsup-s1/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "base-ar-s0",
+   "slurm_job": "22382147_4",
+   "partition": "gpu-h100",
+   "elapsed": "00:35:38",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T13:50:08",
+   "config": {
+    "mode": "mdlm",
+    "d": 128,
+    "layers": 12,
+    "R": 32,
+    "bs": 256,
+    "steps": 120000,
+    "seed": 0
+   },
+   "best_board": null,
+   "log": "logs/base-ar-s0.base-22382147_4.out",
+   "result_json": "runs/base-ar-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "base-directrec-s0",
+   "slurm_job": "22382147_0",
+   "partition": "gpu-h100",
+   "elapsed": "01:41:23",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T14:32:54",
+   "config": {
+    "mode": "mdlm",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 256,
+    "steps": 120000,
+    "seed": 0
+   },
+   "best_board": 0.409,
+   "log": "logs/base-directrec-s0.base-22382147_0.out",
+   "result_json": "runs/base-directrec-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "base-directrec-s1",
+   "slurm_job": "22382147_1",
+   "partition": "gpu-h100",
+   "elapsed": "01:39:19",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T14:31:53",
+   "config": {
+    "mode": "mdlm",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 256,
+    "steps": 120000,
+    "seed": 1
+   },
+   "best_board": 0.066,
+   "log": "logs/base-directrec-s1.base-22382147_1.out",
+   "result_json": "runs/base-directrec-s1/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "fix-arprefix-s0",
+   "slurm_job": "22385574_2",
+   "partition": "gpu-h100",
+   "elapsed": "01:14:17",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T17:58:30",
+   "config": {
+    "mode": "mdlm",
+    "d": 128,
+    "layers": 12,
+    "R": 32,
+    "bs": 256,
+    "steps": 110000,
+    "seed": 0
+   },
+   "best_board": null,
+   "log": "logs/fix-arprefix-s0.fix-22385574_2.out",
+   "result_json": "runs/fix-arprefix-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "fix-directall-s0",
+   "slurm_job": "22385574_0",
+   "partition": "gpu-h100",
+   "elapsed": "01:33:44",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T18:17:57",
+   "config": {
+    "mode": "mdlm",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 256,
+    "steps": 110000,
+    "seed": 0
+   },
+   "best_board": 0.551,
+   "log": "logs/fix-directall-s0.fix-22385574_0.out",
+   "result_json": "runs/fix-directall-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "fix-directall-s1",
+   "slurm_job": "22385574_1",
+   "partition": "gpu-h100",
+   "elapsed": "01:33:25",
+   "state": "COMPLETED",
+   "ended": "2026-09-16T18:17:38",
+   "config": {
+    "mode": "mdlm",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 256,
+    "steps": 110000,
+    "seed": 1
+   },
+   "best_board": 0.214,
+   "log": "logs/fix-directall-s1.fix-22385574_1.out",
+   "result_json": "runs/fix-directall-s1/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "inj-deep32L-s1",
+   "slurm_job": "22389576_2",
+   "partition": "gpu-a100_1g.5gb",
+   "elapsed": "05:58:05",
+   "state": "COMPLETED",
+   "ended": "2026-09-17T06:58:31",
+   "config": {
+    "mode": "full",
+    "d": 128,
+    "layers": 32,
+    "R": 32,
+    "bs": 64,
+    "steps": 110000,
+    "seed": 1
+   },
+   "best_board": 0.834,
+   "log": "logs/inj-deep32L-s1.inj-22389576_2.out",
+   "result_json": "runs/inj-deep32L-s1/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "inj-noinject-s0",
+   "slurm_job": "22397518_0",
+   "partition": "gpu-a100_1g.5gb",
+   "elapsed": "01:05:45",
+   "state": "COMPLETED",
+   "ended": "2026-09-17T12:06:41",
+   "config": {
+    "mode": "full",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 64,
+    "steps": 110000,
+    "seed": 0
+   },
+   "best_board": 0.952,
+   "log": "logs/inj-noinject-s0.inj-22397518_0.out",
+   "result_json": "runs/inj-noinject-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "inj-noinject-s1",
+   "slurm_job": "22397518_1",
+   "partition": "gpu-a100_1g.5gb",
+   "elapsed": "01:03:59",
+   "state": "COMPLETED",
+   "ended": "2026-09-17T12:04:55",
+   "config": {
+    "mode": "full",
+    "d": 128,
+    "layers": 1,
+    "R": 32,
+    "bs": 64,
+    "steps": 110000,
+    "seed": 1
+   },
+   "best_board": 0.93,
+   "log": "logs/inj-noinject-s1.inj-22397518_1.out",
+   "result_json": "runs/inj-noinject-s1/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "sudh-full-s0",
+   "slurm_job": "22374415_2",
+   "partition": "gpu-h100",
+   "elapsed": "03:23:35",
+   "state": "COMPLETED",
+   "ended": "2026-09-15T20:51:07",
+   "config": {
+    "mode": "full",
+    "d": 512,
+    "layers": 12,
+    "bs": 256,
+    "steps": 150000,
+    "seed": 0
+   },
+   "best_board": 0.883,
+   "log": "logs/sudh-full-s0.sudhard-22374415_2.out",
+   "result_json": "runs/sudh-full-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "sudh-full-s1",
+   "slurm_job": "22374415_3",
+   "partition": "gpu-h100",
+   "elapsed": "03:24:12",
+   "state": "COMPLETED",
+   "ended": "2026-09-15T20:51:44",
+   "config": {
+    "mode": "full",
+    "d": 512,
+    "layers": 12,
+    "bs": 256,
+    "steps": 150000,
+    "seed": 1
+   },
+   "best_board": 0.895,
+   "log": "logs/sudh-full-s1.sudhard-22374415_3.out",
+   "result_json": "runs/sudh-full-s1/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "sudh-mdlm-s0",
+   "slurm_job": "22374415_0",
+   "partition": "gpu-h100",
+   "elapsed": "01:47:58",
+   "state": "COMPLETED",
+   "ended": "2026-09-15T19:15:30",
+   "config": {
+    "mode": "mdlm",
+    "d": 512,
+    "layers": 12,
+    "bs": 256,
+    "steps": 150000,
+    "seed": 0
+   },
+   "best_board": 0.89,
+   "log": "logs/sudh-mdlm-s0.sudhard-22374415_0.out",
+   "result_json": "runs/sudh-mdlm-s0/result.json",
+   "weights": "deleted"
+  },
+  {
+   "run": "sudh-mdlm-s1",
+   "slurm_job": "22374415_1",
+   "partition": "gpu-h100",
+   "elapsed": "01:47:59",
+   "state": "COMPLETED",
+   "ended": "2026-09-15T19:15:31",
+   "config": {
+    "mode": "mdlm",
+    "d": 512,
+    "layers": 12,
+    "bs": 256,
+    "steps": 150000,
+    "seed": 1
+   },
+   "best_board": 0.873,
+   "log": "logs/sudh-mdlm-s1.sudhard-22374415_1.out",
+   "result_json": "runs/sudh-mdlm-s1/result.json",
+   "weights": "deleted"
+  }
+ ]
+}
