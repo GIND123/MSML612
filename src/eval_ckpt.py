@@ -50,7 +50,7 @@ for d in sorted(glob.glob(os.path.join(a.runs, a.pattern))):
         continue
     name = os.path.basename(d)
     c = cfg_from_name(name)
-    st = torch.load(ck, map_location=dev)
+    st = torch.load(ck, map_location=dev, weights_only=False)
     m = RecurrentDenoiser(len(tok), c["d"], c["layers"], c["heads"], c["pe"],
                           max_len=CELLS + 8, recurrences=c["R_infer"],
                           inject=c["inject"], step_embed=c["step_embed"]).to(dev)

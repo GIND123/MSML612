@@ -67,7 +67,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--split", default="test", help="file prefix, e.g. test -> test_puz.npy")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
-    ap.add_argument("--seed0", type=int, default=0, help="first worker seed; change for a disjoint set")
+    ap.add_argument("--seed0", type=int, default=0,
+                    help="first worker seed. 0 means 1,000,000 x clues: src/gen_hard_sudoku.py "
+                         "drew the training and test splits from seeds 0..100,999 with the same "
+                         "solution sampler, so low seeds regenerate training solutions exactly")
     ap.add_argument("--train_sol", default="", help="training solutions to check against")
     a = ap.parse_args()
 
@@ -76,6 +79,8 @@ def main():
     if a.clues and not 17 <= a.clues <= 60:
         raise SystemExit("--clues outside the sensible range 17-60")
 
+    if a.seed0 == 0:
+        a.seed0 = 1_000_000 * (a.clues or 1)
     worker = make_minimal if a.minimal else partial(make_one, clues=a.clues)
 
     t0 = time.time()

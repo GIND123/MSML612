@@ -80,6 +80,10 @@ def get_args():
     p.add_argument("--ckpt_every", type=int, default=4000,
                    help="steps between checkpoints; 0 disables")
     p.add_argument("--out", default="runs/sud")
+    p.add_argument("--skip_final_eval", action="store_true",
+                   help="save model.pt + result.json (args only) and exit; score separately "
+                        "with ncm/eval_ours.py. The full sweep is ~570 passes per puzzle, "
+                        "hours on an 18k-puzzle test set such as RRN")
     return p.parse_args()
 
 
@@ -232,6 +236,11 @@ if a.recurrent and a.R_infer:
     model.recurrences = a.R_infer
     print(f"inference recurrences set to {a.R_infer} (trained with {a.R})", flush=True)
 res = {"args": vars(a), "decode": {}}
+if a.skip_final_eval:
+    torch.save(model.state_dict(), os.path.join(a.out, "model.pt"))
+    json.dump(res, open(os.path.join(a.out, "result.json"), "w"), indent=2)
+    print(f"saved to {a.out} (final evaluation skipped)", flush=True)
+    raise SystemExit
 
 
 @torch.no_grad()
