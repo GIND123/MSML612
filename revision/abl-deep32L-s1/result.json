@@ -1,0 +1,146 @@
+{
+  "args": {
+    "mode": "full",
+    "all_cells": false,
+    "objective": "diffusion",
+    "K": 8,
+    "lam": 1.0,
+    "pe": "ape",
+    "recurrent": false,
+    "R": 32,
+    "step_embed": false,
+    "no_inject": false,
+    "no_deep_sup": false,
+    "R_infer": 0,
+    "root": "data/sudoku",
+    "hard": "/home/ubuntu/w/data/sudoku_hard",
+    "augment": true,
+    "d": 128,
+    "layers": 32,
+    "heads": 4,
+    "bs": 256,
+    "steps": 120000,
+    "lr": 0.0003,
+    "warmup": 3000,
+    "seed": 1,
+    "eval_bs": 250,
+    "ckpt_every": 10000,
+    "out": "/home/ubuntu/w/runs/abl-deep32L-s1",
+    "skip_final_eval": false
+  },
+  "decode": {
+    "fixedK_1": {
+      "board": 0.739,
+      "cell": 0.9361172859108712,
+      "valid_sudoku": 0.739,
+      "clues_kept": 1.0,
+      "nfe": 1.0
+    },
+    "fixedK_2": {
+      "board": 0.825,
+      "cell": 0.9434741187678628,
+      "valid_sudoku": 0.825,
+      "clues_kept": 1.0,
+      "nfe": 2.0
+    },
+    "fixedK_4": {
+      "board": 0.869,
+      "cell": 0.9533714406689955,
+      "valid_sudoku": 0.869,
+      "clues_kept": 1.0,
+      "nfe": 4.0
+    },
+    "fixedK_8": {
+      "board": 0.901,
+      "cell": 0.9627394940192654,
+      "valid_sudoku": 0.901,
+      "clues_kept": 1.0,
+      "nfe": 8.0
+    },
+    "fixedK_16": {
+      "board": 0.903,
+      "cell": 0.9665855121555343,
+      "valid_sudoku": 0.903,
+      "clues_kept": 1.0,
+      "nfe": 16.0
+    },
+    "fixedK_32": {
+      "board": 0.915,
+      "cell": 0.9666384390106206,
+      "valid_sudoku": 0.915,
+      "clues_kept": 1.0,
+      "nfe": 32.0
+    },
+    "fixedK_61": {
+      "board": 0.918,
+      "cell": 0.9678204721075474,
+      "valid_sudoku": 0.918,
+      "clues_kept": 1.0,
+      "nfe": 59.5
+    },
+    "entbudget_0.01": {
+      "board": 0.945,
+      "cell": 0.9750185243992802,
+      "valid_sudoku": 0.945,
+      "clues_kept": 1.0,
+      "nfe": 47.75
+    },
+    "entbudget_0.05": {
+      "board": 0.94,
+      "cell": 0.9736600684520659,
+      "valid_sudoku": 0.94,
+      "clues_kept": 1.0,
+      "nfe": 34.75
+    },
+    "entbudget_0.2": {
+      "board": 0.938,
+      "cell": 0.9745598249885326,
+      "valid_sudoku": 0.938,
+      "clues_kept": 1.0,
+      "nfe": 29.5
+    },
+    "entbudget_0.5": {
+      "board": 0.916,
+      "cell": 0.9721428319395928,
+      "valid_sudoku": 0.916,
+      "clues_kept": 1.0,
+      "nfe": 18.0
+    },
+    "entbudget_1.0": {
+      "board": 0.887,
+      "cell": 0.965597544193924,
+      "valid_sudoku": 0.887,
+      "clues_kept": 1.0,
+      "nfe": 11.25
+    },
+    "entbudget_2.0": {
+      "board": 0.843,
+      "cell": 0.9550827423167849,
+      "valid_sudoku": 0.843,
+      "clues_kept": 1.0,
+      "nfe": 8.25
+    },
+    "conf_0.9": {
+      "board": 0.834,
+      "cell": 0.9567764016795456,
+      "valid_sudoku": 0.834,
+      "clues_kept": 1.0,
+      "nfe": 13.5
+    },
+    "conf_0.99": {
+      "board": 0.94,
+      "cell": 0.9764475494866095,
+      "valid_sudoku": 0.94,
+      "clues_kept": 1.0,
+      "nfe": 33.25
+    },
+    "conf_0.999": {
+      "board": 0.937,
+      "cell": 0.9737482798772097,
+      "valid_sudoku": 0.937,
+      "clues_kept": 1.0,
+      "nfe": 43.0
+    }
+  },
+  "best_board": 0.945
+}

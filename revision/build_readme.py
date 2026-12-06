@@ -64,6 +64,7 @@ L += ["| reviewer issue | what was run | section |", "|---|---|---|",
       "| Unequal training and inference budgets | Training and inference FLOPs measured for both models | [3](#3-compute-measured) |",
       "| Limited seeds | Second seed of the injection-ON arm (README §2b) and of the 32-layer arm | [4](#4-additional-seeds) |",
       "| Failed reproduction of the Recurrent Transformer (31% vs 99.5%) | Our model on the RRN benchmark the Recurrent Transformer reports on | [5](#5-the-rrn-benchmark) |",
+      "| Comparison with current recursive reasoners | Our model zero-shot on Sudoku-Extreme, the benchmark HRM and TRM report on | [5b](#5b-sudoku-extreme-zero-shot) |",
       "| `sudh-full-s0/model.pt` missing | Searched Zaratan; documented which weights are gone and published the surviving logs | [6](#6-weights-that-no-longer-exist) |", ""]
 
 # ---------------------------------------------------------------- 1
@@ -223,6 +224,31 @@ if rrn_zs[61] and rrn_tr[61]:
           f"measurable; with one seed per arm a gap of {abs(ft - fz)} puzzles is not a difference. "
           "The recipe needed no retuning to move to a new puzzle distribution.", ""]
 
+# ---------------------------------------------------------------- 5b
+sx = {K: J("sudoku_extreme", f"ours_rec_full_s0_zeroshot_sx10k_K{K}.json") for K in (1, 61)}
+sxs = J("sudoku_extreme", "sample.json")
+if sx[61] and sxs:
+    L += ["## 5b. Sudoku-Extreme, zero-shot", "",
+          "Sudoku-Extreme (Wang et al., 2025) is the benchmark HRM, TRM and the 2026 recursive-reasoning "
+          f"papers report on: {sxs['rows']:,} test puzzles, 17–35 clues, most needing backtracking search "
+          "(median 17 backtracks for the tdoku solver in our sample). We scored the same `rec1-full-s0` "
+          f"checkpoint, never trained on Sudoku-Extreme, on a seeded random {sxs['n']:,}-puzzle sample "
+          "of the test split (" + code("ncm/convert_sudoku_extreme.py") + ").", "",
+          "| model | trained on | params | result |", "|---|---|---|---|",
+          f"| ours `rec1-full-s0`, **zero-shot** | our 100k puzzles (20–30 clues), none from Sudoku-Extreme | 212k | "
+          f"{acc2(sx[1])} at 1 pass, **{acc2(sx[61])}** at 61 |",
+          "| HRM (Wang et al., 2025), reported | 1k Sudoku-Extreme puzzles, augmented | 27M | 55.0% |",
+          "| TRM (Jolicoeur-Martineau, 2025), reported | 1k Sudoku-Extreme puzzles, augmented | 5M | 87.4% |",
+          "| masked diffusion, 43M (Casado Noguerales et al., 2026), reported | Sudoku-Extreme train | 43M | 87.96% |",
+          "| binary symmetric diffusion (Casado Noguerales et al., 2026), reported | Sudoku-Extreme train | 43M | 96.27% |",
+          "| recurrent diffusion with persistent state (Drozdova et al., 2026), reported | Sudoku-Extreme train (3.83M) | – | 99.90% at 10,000 steps |", "",
+          "The published rows trained on Sudoku-Extreme and report the full test split; ours did neither, so "
+          "this is not a ranking. It is a limit: the model that solves 99.9% of RRN zero-shot solves "
+          f"{acc2(sx[61])} of puzzles that mostly need search. Going from 1 to 61 passes recovers "
+          f"{100 * (sx[61]['board_accuracy'] - sx[1]['board_accuracy']) / (1 - sx[1]['board_accuracy']):.0f}% of the "
+          "one-pass failures here, against 89% on our benchmark (97.35% to 99.70%). Training on Sudoku-Extreme is the "
+          "comparison that would place the method; it was not run.", ""]
+
 # ---------------------------------------------------------------- 6
 lost = J("lost_weights", "manifest.json")
 if lost:
@@ -271,6 +297,7 @@ L += ["## Problems found and fixed during these runs", "",
       f"| `rmdm-both-s1/ckpt_80k.pt` | §4a checkpoint | [HF]({HFR}/rmdm-both-s1) |",
       "| `abl-deep32L-s1/` | §4b result | both |",
       "| `rrn/` | §5 results, with per-clue breakdowns | both |",
+      "| `sudoku_extreme/` | §5b results and the sampled row indices | both |",
       f"| `rrn/rrn-rec1-full-s0/` | §5 trained-on-RRN weights | [HF]({HFR}/rrn) |",
       f"| `logs/` | training and evaluation logs | [HF]({HFR}/logs) |",
       "| `lost_weights/manifest.json` | §6: runs whose weights were deleted, with job records | both |",

@@ -128,13 +128,15 @@ randomised backtracking fill of an empty grid, reaching the full ≈6.7×10²¹ 
 | direct recurrent classifier ¹ | 212k | 10.5% | 31.00% | 4 | 6.6, 21.4, 40.9, 55.1 |
 | feed-forward diffusion, MDLM | 37.9M | 4.40% | 88.15% | 2 | 89.0, 87.3 |
 | feed-forward diffusion, schedule-matched | 37.9M | 40.10% | 88.90% | 2 | 88.3, 89.5 |
-| feed-forward, **32 distinct layers** @bs256 | 6.34M | 70.20% | 94.50% | 1 | 94.5 |
+| feed-forward, **32 distinct layers** @bs256 ³ | 6.34M | 72.05% | 94.50% | 2 | 94.5, 94.5 |
 | feed-forward, **32 distinct layers** @bs64 ² | 6.34M | – | 83.40% | 1 | 83.4 |
 | recurrent, **no input injection** @bs64 ² | 212k | – | 94.10% | 2 | 93.0, 95.2 |
 | recurrent diffusion, MDLM | 212k | 87.35% | 96.55% | 2 | 97.1, 96.0 |
 | recurrent, **no deep supervision** | 212k | 93.35% | 97.75% | 2 | 97.3, 98.2 |
 | **recurrent diffusion, full method** | **212k** | **97.35%** | **99.70%** | 2 | 99.6, 99.8 |
 | full backtracking search | – | – | 100% | – | 423 nodes mean |
+
+³ Seed 1 trained in the revision ([revision §4b](revision/README.md#4b-32-distinct-layers-at-batch-256)); 1 pass 70.2 and 73.9.
 
 ² The `@bs64` rows are a **separate training budget** and must not be compared
 against the `@bs256` rows. Comparing across them is exactly the error that
@@ -229,7 +231,7 @@ inside each:
 
 | budget | 32-layer feed-forward, 6.34M | recurrent 1 layer × 32, 212k | gain |
 |---|---|---|---|
-| batch 256, 120k steps | 94.50% (n=1) | **99.70%** (n=2) | **+5.20** at 30× fewer params |
+| batch 256, 120k steps | 94.50% (n=2) | **99.70%** (n=2) | **+5.20** at 30× fewer params |
 | batch 64, 110k steps, injection off both sides | 83.40% (n=1) | **94.10%** (n=2) | **+10.70** at 30× fewer params |
 
 ### The state of the art, measured on our benchmark
@@ -368,7 +370,7 @@ corrected below.
 | step | configuration | params | board | gain |
 |---|---|---|---|---|
 | baseline | feed-forward, d=512, 12 layers, 150k steps | 37.9M | 88.90% (n=2) | – |
-| + depth, − width | feed-forward, d=128, 32 layers, 120k steps | 6.34M | 94.50% (n=1) | **+5.60** |
+| + depth, − width | feed-forward, d=128, 32 layers, 120k steps | 6.34M | 94.50% (n=2) | **+5.60** |
 | + weight sharing | recurrent, d=128, 1 layer × 32, 120k steps | **212k** | **99.70%** (n=2) | **+5.20** |
 
 **Parameters fall monotonically and accuracy rises monotonically**: 37.9M →
@@ -514,6 +516,9 @@ R = 32 training (§5); unlike injection, it is load-bearing — removing it cost
 | **this work, zero-shot** | **99.30%** | RRN hardest, 17 clues (1,000) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 | this work, trained on RRN | 99.88% | RRN, 17–34 clues (18,000 test puzzles) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 | this work, trained on RRN | 98.80% | RRN hardest, 17 clues (1,000) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
+| HRM / TRM, trained on 1k Sudoku-Extreme | 55.0% / 87.4% | Sudoku-Extreme (423k) | 27M / 5M | Wang et al. 2025; Jolicoeur-Martineau 2025 |
+| recurrent diffusion with persistent state | 99.90% | Sudoku-Extreme, full train split | – | Drozdova et al. 2026 |
+| **this work, zero-shot** | **40.25%** | Sudoku-Extreme (10,000 sampled) | 212k | [revision §5b](revision/README.md#5b-sudoku-extreme-zero-shot) |
 
 **Not directly comparable.** Our 20–30 clue range sits inside the Recurrent
 Transformer's 17–34 range but excludes the hardest 17-clue instances. At matched
@@ -526,7 +531,13 @@ solves 99.91% of the 18,000 RRN test boards at 61 passes and 99.69% at one, and
 99.30% of the 17-clue boards. Retrained on RRN's own 180k training puzzles with
 the same recipe, it solves 99.88% and 98.80%: 22 failures against 16, no gain
 from training on the benchmark's distribution (one seed each). Those are our
-measurements set against their reported numbers; we did not rerun their models. Scored with
+measurements set against their reported numbers; we did not rerun their models.
+
+**On Sudoku-Extreme**, the benchmark HRM, TRM and the 2026 recursive-reasoning
+work report on, the same checkpoint solves **40.25%** zero-shot (31.24% at one
+pass). Most of those puzzles need backtracking search and none resemble our
+training data; every published row there trained on Sudoku-Extreme. That is the
+comparison that would place this method, and it has not been run. Scored with
 [`ncm/eval_ours.py`](ncm/eval_ours.py) on arrays built by
 [`ncm/convert_rrn.py`](ncm/convert_rrn.py).
 
@@ -559,10 +570,10 @@ measurements set against their reported numbers; we did not rerun their models. 
 - ~~`feed-forward 32L` is n = 2 but highly unstable (94.5 / 83.4).~~ **Not a seed
   effect at all**: 94.5 is batch 256 and 83.4 is batch 64. They are two budgets,
   not two seeds, and pooling them produced the false "depth is worth nothing"
-  conclusion (§4). Each is n = 1 at its own budget.
-- **Several arms are n = 1.** The injection-ON arm of §2b now has a second seed,
-  and a second seed of the 32-layer @bs256 arm is in
-  [revision §4](revision/README.md#4-additional-seeds). Two seeds of one
+  conclusion (§4). At batch 256 it is now n = 2 (94.5, 94.5); at batch 64, n = 1.
+- **Several arms are n = 1.** The injection-ON arm of §2b and the 32-layer @bs256
+  arm now have second seeds ([revision §4](revision/README.md#4-additional-seeds));
+  the second 32-layer seed reproduces 94.50% exactly. Two seeds of one
   configuration differ by up to 67 points at NFE 1 and 0.5 at NFE 61, so low-NFE
   numbers in this report carry little information.
 - **Compute exhausted.** 3,030 of 3,000,000 billing-minutes remained at the end;
@@ -575,6 +586,10 @@ measurements set against their reported numbers; we did not rerun their models. 
   published ([revision §6](revision/README.md#6-weights-that-no-longer-exist)).
   The numbers stand, but these baselines cannot be scored on new test sets, which
   is why none of them appears on the RRN or clue-count sets.
+- **Not trained on Sudoku-Extreme**, the benchmark current recursive reasoners
+  (HRM, TRM) and diffusion solvers report on. Zero-shot the model solves 40.25%
+  of a 10,000-puzzle sample, against 87.4% (TRM) to 99.90% (Drozdova et al.)
+  for models trained on it ([revision §5b](revision/README.md#5b-sudoku-extreme-zero-shot)).
 - Sudoku only. Whether recurrence transfers to other constraint families is
   untested here.
 
@@ -636,6 +651,13 @@ symmetry that leaves the constraint structure untouched.
 - Palm, Paquet, Winther. *Recurrent Relational Networks.* NeurIPS 2018.
 - Yang, Ishay, Lee. *Learning to Solve Constraint Satisfaction Problems with
   Recurrent Transformer.* ICLR 2023. [arXiv:2307.04895](https://arxiv.org/abs/2307.04895)
+- Wang et al. *Hierarchical Reasoning Model.* 2025 — introduces Sudoku-Extreme.
+- Jolicoeur-Martineau. *Less is More: Recursive Reasoning with Tiny Networks.*
+  2025. [arXiv:2510.04871](https://arxiv.org/abs/2510.04871)
+- Drozdova et al. *Diffusion as a Training Curriculum for Timestep-Free Iterative
+  Reasoning.* 2026. [arXiv:2609.01449](https://arxiv.org/abs/2609.01449)
+- Casado Noguerales et al. *Binary Discrete Diffusion: Candidate-Set Diffusion for
+  Logic and Planning Tasks.* 2026. [arXiv:2610.28543](https://arxiv.org/abs/2610.28543)
 - Austin, Johnson, Ho, Tarlow, van den Berg. *Structured Denoising Diffusion
   Models in Discrete State-Spaces.* NeurIPS 2021.
 - Sahoo et al. *Simple and Effective Masked Diffusion Language Models.* NeurIPS 2024.
@@ -737,5 +759,8 @@ python src/train_sudoku.py --recurrent --R 32 --R_infer 64 --mode full --pe ape 
     --hard data/rrn --augment --d 128 --layers 1 --heads 4 --bs 256 --steps 120000 \
     --lr 3e-4 --warmup 3000 --K 8 --lam 1.0 --seed 0 --skip_final_eval --out runs/rrn-rec1-full-s0
 python ncm/eval_ours.py --run runs/rrn-rec1-full-s0 --data data/rrn --passes 61 --device cuda
+# Sudoku-Extreme, zero-shot (download line in ncm/convert_sudoku_extreme.py)
+python ncm/convert_sudoku_extreme.py ext/sudoku-extreme/test.csv data/sx10k 10000
+python ncm/eval_ours.py --run runs/rec1-full-s0 --data data/sx10k --passes 61 --device cuda
 python revision/build_readme.py revision                # tables, from the JSON files
 ```

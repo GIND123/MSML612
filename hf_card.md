@@ -33,6 +33,8 @@ in [`revision/`](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-di
 | Published NCM at its **own** clue counts (40 / 35 / 30) | 99.1 / 96.1 / 86.6%; ours 100.0 / 99.9 / 99.9% |
 | Our model **zero-shot on the RRN benchmark** (18,000 puzzles, 17–34 clues) | **99.91%** at 61 passes, 99.69% at one; retrained on RRN, 99.88%. Recurrent Transformer reports 99.5% trained on RRN |
 | Second seed of the injection-ON arm | injection worth −0.95 at the operating point (was +0.05 at n=1); retraction stands |
+| Second seed of the 32-layer feed-forward arm | 94.50% again (n=2) |
+| Our model **zero-shot on Sudoku-Extreme** (10,000 sampled puzzles) | 40.25%; models trained on it report 87.4% (TRM) to 99.90% (Drozdova et al., 2026). Not trained on it here |
 
 ## Benchmark
 
@@ -51,7 +53,7 @@ digit relabelling. Metric: board accuracy, all 81 cells correct.
 | recurrent, no input injection (batch 64) | 212k | – | 94.10% |
 | feed-forward diffusion, MDLM | 37.9M | 4.40% | 88.15% |
 | feed-forward diffusion, schedule-matched | 37.9M | 40.10% | 88.90% |
-| 32 distinct layers, no weight sharing | 6.34M | 70.20% | 94.50% |
+| 32 distinct layers, no weight sharing (n=2) | 6.34M | 72.05% | 94.50% |
 | recurrent diffusion, MDLM | 212k | 87.35% | 96.55% |
 | recurrent, no deep supervision | 212k | 93.35% | 97.75% |
 | **recurrent diffusion, full method** | **212k** | **97.35%** | **99.70%** |
@@ -76,7 +78,7 @@ corrected here.
 | step | params | board | gain |
 |---|---|---|---|
 | feed-forward, d=512, 12 layers | 37.9M | 88.90% (n=2) | – |
-| feed-forward, d=128, 32 layers | 6.34M | 94.50% (n=1) | **+5.60** |
+| feed-forward, d=128, 32 layers | 6.34M | 94.50% (n=2) | **+5.60** |
 | + weight sharing, d=128, 1 layer × 32 | **212k** | **99.70%** (n=2) | **+5.20** |
 
 Parameters fall monotonically, accuracy rises monotonically: 37.9M → 6.34M →
@@ -131,6 +133,8 @@ supervision is dominated by copying the given clues. Low loss, no capability.
   the ON side is n=1; we could not add seeds, as the allocation had 3,030
   billing-minutes left against ~3,600 for one run. A second ON seed, trained
   later on rented compute (`revision/`), moves the effect to −0.95.
+- **Not trained on Sudoku-Extreme**, the benchmark HRM, TRM and current diffusion
+  solvers use. Zero-shot it solves 40.25%, far below models trained on it.
 - The SATNet split is not used: constraint propagation alone solves 100% of it.
 
 ## Verification

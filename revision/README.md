@@ -4,8 +4,6 @@ Experiments run in December 2026 in response to reviewer comments, on one rented
 
 Weights, test-set arrays and logs: [huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision). Code: [github.com/GIND123/MSML612](https://github.com/GIND123/MSML612).
 
-> **Still training:** 32-layer seed 1. Those cells read *running* and are filled in when the run finishes.
-
 | reviewer issue | what was run | section |
 |---|---|---|
 | NCM trained on our data was inconclusive (stopped at 22,405 of 50,000 updates) | The same run resumed from its checkpoint to the full 50,000 updates | [1](#1-ncm-trained-on-our-data) |
@@ -13,6 +11,7 @@ Weights, test-set arrays and logs: [huggingface.co/GOVINDFROM/parallel-consisten
 | Unequal training and inference budgets | Training and inference FLOPs measured for both models | [3](#3-compute-measured) |
 | Limited seeds | Second seed of the injection-ON arm (README §2b) and of the 32-layer arm | [4](#4-additional-seeds) |
 | Failed reproduction of the Recurrent Transformer (31% vs 99.5%) | Our model on the RRN benchmark the Recurrent Transformer reports on | [5](#5-the-rrn-benchmark) |
+| Comparison with current recursive reasoners | Our model zero-shot on Sudoku-Extreme, the benchmark HRM and TRM report on | [5b](#5b-sudoku-extreme-zero-shot) |
 | `sudh-full-s0/model.pt` missing | Searched Zaratan; documented which weights are gone and published the surviving logs | [6](#6-weights-that-no-longer-exist) |
 
 ## 1. NCM trained on our data
@@ -83,7 +82,7 @@ At 61 passes the second seed moves the injection effect from +0.05 to -0.95 poin
 
 | arm | params | seed 0 (original): 1 pass · best | seed 1 (new): 1 pass · best | config |
 |---|---|---|---|---|
-| 32 distinct layers, feed-forward | 6.34M | 70.20% · 94.50% | *running* | d128, 32 layers, batch 256, 120k steps |
+| 32 distinct layers, feed-forward | 6.34M | 70.20% · 94.50% | 73.90% · **94.50%** | d128, 32 layers, batch 256, 120k steps |
 
 ## 5. The RRN benchmark
 
@@ -114,6 +113,21 @@ By clue count, trained on RRN (board accuracy %, 1,000 puzzles per column):
 The zero-shot model never saw an RRN puzzle and never trained on fewer than 20 clues, yet holds 99.3% on the 17-clue puzzles at 61 passes. The comparison with the Recurrent Transformer is between our measurement and their reported number on the same test split; we did not rerun their model. It does not explain why our reimplementation of their classifier failed, which remains open.
 
 Trained on RRN's own 180,000 training puzzles, with the same recipe and step count, the model solves 99.88% at 61 passes and 98.8% of the 17-clue puzzles, against 99.91% and 99.3% zero-shot: 22 and 16 failures out of 18,000. Training on the benchmark's own distribution, its 17–19-clue puzzles included, buys nothing measurable; with one seed per arm a gap of 6 puzzles is not a difference. The recipe needed no retuning to move to a new puzzle distribution.
+
+## 5b. Sudoku-Extreme, zero-shot
+
+Sudoku-Extreme (Wang et al., 2025) is the benchmark HRM, TRM and the 2026 recursive-reasoning papers report on: 422,786 test puzzles, 17–35 clues, most needing backtracking search (median 17 backtracks for the tdoku solver in our sample). We scored the same `rec1-full-s0` checkpoint, never trained on Sudoku-Extreme, on a seeded random 10,000-puzzle sample of the test split ([`ncm/convert_sudoku_extreme.py`](https://github.com/GIND123/MSML612/blob/main/ncm/convert_sudoku_extreme.py)).
+
+| model | trained on | params | result |
+|---|---|---|---|
+| ours `rec1-full-s0`, **zero-shot** | our 100k puzzles (20–30 clues), none from Sudoku-Extreme | 212k | 31.24% at 1 pass, **40.25%** at 61 |
+| HRM (Wang et al., 2025), reported | 1k Sudoku-Extreme puzzles, augmented | 27M | 55.0% |
+| TRM (Jolicoeur-Martineau, 2025), reported | 1k Sudoku-Extreme puzzles, augmented | 5M | 87.4% |
+| masked diffusion, 43M (Casado Noguerales et al., 2026), reported | Sudoku-Extreme train | 43M | 87.96% |
+| binary symmetric diffusion (Casado Noguerales et al., 2026), reported | Sudoku-Extreme train | 43M | 96.27% |
+| recurrent diffusion with persistent state (Drozdova et al., 2026), reported | Sudoku-Extreme train (3.83M) | – | 99.90% at 10,000 steps |
+
+The published rows trained on Sudoku-Extreme and report the full test split; ours did neither, so this is not a ranking. It is a limit: the model that solves 99.9% of RRN zero-shot solves 40.25% of puzzles that mostly need search. Going from 1 to 61 passes recovers 13% of the one-pass failures here, against 89% on our benchmark (97.35% to 99.70%). Training on Sudoku-Extreme is the comparison that would place the method; it was not run.
 
 ## 6. Weights that no longer exist
 
@@ -160,6 +174,7 @@ They cannot be retrained on Zaratan: on 5 December the class allocation's limit 
 | `rmdm-both-s1/ckpt_80k.pt` | §4a checkpoint | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/rmdm-both-s1) |
 | `abl-deep32L-s1/` | §4b result | both |
 | `rrn/` | §5 results, with per-clue breakdowns | both |
+| `sudoku_extreme/` | §5b results and the sampled row indices | both |
 | `rrn/rrn-rec1-full-s0/` | §5 trained-on-RRN weights | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/rrn) |
 | `logs/` | training and evaluation logs | [HF](https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/tree/main/revision/logs) |
 | `lost_weights/manifest.json` | §6: runs whose weights were deleted, with job records | both |
