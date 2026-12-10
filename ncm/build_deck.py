@@ -349,14 +349,14 @@ def build(out):
         ("Ours", [" starts 14 cells wrong at one pass and is ", ("solved by 61",), "."]),
         ("NCM", [" fills its twelve levels and finishes ", ("12 cells short",), "."]),
     ], x=Inches(0.6), y=Inches(1.55), w=Inches(4.3), h=Inches(2.2), size=13)
-    tf = textbox(s, Inches(0.6), Inches(3.6), Inches(4.3), Inches(1.2))
+    tf = textbox(s, Inches(0.6), Inches(3.6), Inches(4.3), Inches(1.4))
     p = tf.paragraphs[0]
     run(p, "python ncm/demo.py --index 578", size=11, bold=True, color=STRONG,
         font="Consolas")
     p2 = tf.add_paragraph()
     p2.space_before = Pt(6)
-    run(p2, "Runs on a laptop in about four seconds. The recording on the right is the "
-            "fallback if it does not.", size=11, color=GREY)
+    run(p2, "Runs on a laptop in about four seconds. The still on the right is the final "
+            "board; the recording beneath it plays the whole solve.", size=11, color=GREY)
     movie, poster = ncmfig / "demo.mp4", ncmfig / "demo_poster.png"
     if movie.exists() and poster.exists():
         # the poster is 600x620, so keep that aspect inside the space available
@@ -365,8 +365,8 @@ def build(out):
         cap = textbox(s, Inches(5.2), Inches(4.52), Inches(4.4), Inches(0.4))
         pc = cap.paragraphs[0]
         pc.alignment = PP_ALIGN.CENTER
-        run(pc, "The same run, recorded: click to play if the terminal misbehaves",
-            size=9, italic=True, color=GREY)
+        run(pc, "Recorded run. Click to play in PowerPoint; in a PDF copy the same clip "
+                "loops at github.com/GIND123/MSML612", size=9, italic=True, color=GREY)
     else:
         picture(s, fig / "sud_fig5_grids.png", Inches(5.2), Inches(1.55), w=Inches(4.4),
                 caption="Model output after 1, 4, 16 and 61 passes; red is wrong")

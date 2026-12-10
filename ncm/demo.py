@@ -139,9 +139,14 @@ def solve_ours(model, tok, puzzle, passes, device="cpu"):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True, help="directory with test_puz.npy / test_sol.npy")
-    ap.add_argument("--run", default="", help="run directory holding model.pt and result.json")
-    ap.add_argument("--ncm", default="", help="NCM task, e.g. sudoku-hard")
+    # Defaults are the layout a fresh clone has after reproduce.py has fetched the
+    # bundle, so the short form in the write-ups runs as printed.
+    ap.add_argument("--data", default="data/sudoku_hard",
+                    help="directory with test_puz.npy / test_sol.npy")
+    ap.add_argument("--run", default="runs/rec1-full-s0",
+                    help="run directory holding model.pt and result.json; '' to skip")
+    ap.add_argument("--ncm", default="sudoku-hard",
+                    help="NCM task to compare against; '' to skip")
     ap.add_argument("--index", type=int, default=-1, help="puzzle index; -1 picks the hardest")
     ap.add_argument("--clues", type=int, default=0, help="pick the first puzzle with this many clues")
     ap.add_argument("--passes", default="1,4,16,61")
