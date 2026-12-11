@@ -38,8 +38,11 @@ REPORTED = {
     "propagation": 42.90,
     "mrv": 5.90,
     "backtracking": 100.00,
+    # Two-seed means at a decoding setting fixed in advance, not a maximum over
+    # the sweep: 99.70 was the best of seventeen configurations chosen on the
+    # test set, which is not a defensible headline.
     "ours_1": 97.35,
-    "ours_61": 99.70,
+    "ours_61": 99.60,
     "ncm": 30.40,
 }
 

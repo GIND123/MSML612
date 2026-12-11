@@ -208,10 +208,13 @@ def build(out):
               "supervised after every application, giving an effective depth of thirty-two at "
               "the parameter cost of one layer. On a Sudoku benchmark we generate ourselves, "
               "in which every puzzle is minimal and verified to have exactly one solution, "
-              "this 212,000-parameter model solves 99.70% of held-out boards exactly. A "
+              "this 212,000-parameter model solves 99.60% of held-out boards exactly at a "
+              "single decoding setting fixed in advance for every system. A "
               "37.9M-parameter feed-forward denoiser trained on the same data and objective "
-              "reaches 88.90%, and a 6.34M-parameter model with thirty-two unshared layers "
-              "reaches 94.50%. Parameters fall by a factor of 180 while accuracy rises. We "
+              "reaches 88.35%, and a 6.34M-parameter model with thirty-two unshared layers "
+              "reaches 92.30%. Parameters fall by a factor of 180 while accuracy rises, and "
+              "the gap widens as the inference budget shrinks: restricted to one pass the "
+              "same two models score 97.35% and 40.10%. We "
               "measure classical solvers that this literature usually omits, and we evaluate "
               "the published Next-Concept Modeling checkpoints on our own boards as a "
               "state-of-the-art reference; trained from scratch on our own training split "
@@ -256,7 +259,7 @@ def build(out):
         "train/test solutions disjoint even under digit relabelling. A search-free classical "
         "solver finishes 42.9% of it, against 100% of the standard SATNet split.",
         "An independent reproduction, at 212,000 parameters, of the finding that recursive "
-        "depth substitutes for parameter count: 99.70% board accuracy, against 88.90% for a "
+        "depth substitutes for parameter count: 99.60% board accuracy, against 88.35% for a "
         "37.9M-parameter feed-forward denoiser trained on the same objective and data.",
         "Classical solver baselines measured on the same boards as every learned model: "
         "constraint propagation, greedy most-constrained-variable, and full backtracking "
@@ -283,6 +286,36 @@ def build(out):
               "Kumar built the recurrent denoiser and the training objective and ran the "
               "experiments. The design, the correctness audit and the write-up were joint.",
          size=Pt(10.5), before=6)
+
+    heading(doc, "2.2  Results at a glance", 2)
+    para(doc, "Every row is measured by us on the stated test set. Our figures are the mean "
+              "of two seeds at one decoding setting fixed in advance; rows marked reported "
+              "are the comparison system's own published figure on the same split, which we "
+              "did not rerun. Where a p-value is given it is a one-sided binomial test of "
+              "our count against that published rate held fixed, which is the strongest test "
+              "available without the other system's per-puzzle outputs.", size=Pt(10.5),
+         after=6)
+    table(doc, [["test", "ours", "best comparison", "margin"],
+                ["our benchmark, 61 passes", "99.60%",
+                 "88.35%, 37.9M denoiser, same data and objective", "+11.25 pts, 180x fewer params"],
+                ["our benchmark, 1 pass", "97.35%", "40.10%, the same 37.9M model", "+57.25 pts"],
+                ["our benchmark, against search-free solving", "99.60%",
+                 "42.90%, constraint propagation", "2.3x"],
+                ["our benchmark, against the published NCM checkpoint", "99.60%",
+                 "30.40%, NCM, 25M", "+69.2 pts"],
+                ["NCM's hardest level, 30 clues", "99.9% at 1 pass",
+                 "86.6%, NCM, 25M, 12 passes", "+13.3 pts, 120x fewer params"],
+                ["RRN test split, 18,000 puzzles, zero-shot", "99.91%",
+                 "99.5% reported, Recurrent Transformer, 211k", "p < 1e-12"],
+                ["RRN, 1 pass", "99.69%", "99.5% reported, same system", "p = 0.002"],
+                ["RRN, 17-clue column, 1,000 puzzles", "99.30%",
+                 "96.7% reported, Recurrent Transformer and RRN; 6.1% SATNet",
+                 "p < 1e-7"],
+                ["Sudoku-Extreme, zero-shot", "40.25%",
+                 "87.4% reported, TRM, 5M, trained on it", "-47.2 pts, see 7.5"]],
+          widths=[Inches(2.08), Inches(0.82), Inches(2.0), Inches(1.4)],
+          caption="Table 2. Summary of every comparison in this report, including the one we "
+                  "lose. Sections 7.2 to 7.5 give the measurements and their caveats.")
 
     # ---- 3 related work -------------------------------------------------
     heading(doc, "3.  Related Work")
@@ -315,11 +348,24 @@ def build(out):
                "Because their Sudoku checkpoints are published, we are able to measure them "
                "on our benchmark rather than cite them, which is the state-of-the-art "
                "comparison reported in Section 7.4."])
-    rich(doc, [("Learned Sudoku solvers. ", "b"),
+    rich(doc, [("Learned Sudoku solvers, and where deep supervision comes from. ", "b"),
                "SATNet (Wang et al., 2019) reports 98.3% on its own split, and Recurrent "
                "Relational Networks (Palm et al., 2018) report 96.7% on seventeen-clue "
-               "puzzles. We use the SATNet split only as a sanity check, for the reason given "
-               "in Section 4."])
+               "puzzles. We use the SATNet split only as a sanity check, for the reason "
+               "given in Section 4. Supervising every iteration rather than only the last "
+               "is not our idea either: Palm et al. take a loss at every message-passing "
+               "step, and Yang et al. (2023) do the same across their recurrences. We adopt "
+               "the device and measure what it is worth inside a diffusion objective "
+               "(Table 8), which is the part that was open."])
+    rich(doc, [("Current recursive reasoners. ", "b"),
+               "A 2025 to 2026 line of work reports on Sudoku-Extreme, a harder benchmark "
+               "whose puzzles mostly require search: the Hierarchical Reasoning Model (Wang "
+               "et al., 2025) at 55.0%, TRM (Jolicoeur-Martineau, 2025) at 87.4% with 5M "
+               "parameters, a binary discrete diffusion solver (Casado Noguerales et al., "
+               "2026) at 96.27%, and a recurrent diffusion model with persistent state "
+               "(Drozdova et al., 2026) at 99.90%. These systems train on that benchmark "
+               "and we do not, so they are not a like-for-like comparison; Section 7.5 "
+               "reports where our model lands against them zero-shot, which is well behind."])
 
     # ---- 4 data ---------------------------------------------------------
     heading(doc, "4.  Data Preparation and Curation")
@@ -386,7 +432,7 @@ def build(out):
                "enter the loss with a linear ramp weight. This forces each application to be "
                "a valid one-step refinement rather than one step of a single entangled "
                "thirty-two-step function. It is the load-bearing component: removing it costs "
-               "1.95 points, and it is what makes the extrapolation in Section 7.3 possible."])
+               "2.30 points at sixty-one passes and 4.00 at one, and it is what makes the extrapolation in Section 7.3 possible."])
     rich(doc, [("Input injection. ", "b"),
                "The token embedding is re-added before each application, on the reasoning "
                "that the clue signal would otherwise decay through thirty-two repetitions of "
@@ -397,7 +443,7 @@ def build(out):
                "distribution, which assigns probability zero to the fully masked state that "
                "every decode actually starts from. We draw instead from the discrete set of "
                "ratios the decoder visits, and add an explicit fully-masked term. This is "
-               "worth 3.15 points here."])
+               "worth 4.30 points at sixty-one passes and 10.00 at one."])
     rich(doc, [("A structural guarantee. ", "b"),
                "Given clues are never masked, never supervised and excluded from the set of "
                "positions the decoder may fill. The model therefore cannot contradict the "
@@ -426,7 +472,7 @@ def build(out):
                 ["data and figures", "NumPy for the puzzle arrays and the classical solvers, Matplotlib for figures"],
                 ["baseline execution", "ONNX Runtime and Hugging Face Hub, for the published NCM checkpoints"]],
           widths=[Inches(1.5), Inches(4.8)],
-          caption="Table 2. Implementation tools.")
+          caption="Table 3. Implementation tools.")
     para(doc, "The repository is organised so that results can be rebuilt without rerunning "
               "training. Each training run writes a result.json beside its checkpoint, every "
               "figure is generated from those files rather than hand-entered, and the "
@@ -434,7 +480,7 @@ def build(out):
               "against its own shipped fixtures before scoring anything with it.")
     para(doc, "One command checks the whole report. python reproduce.py downloads the "
               "published test set and checkpoints if they are absent, measures every system "
-              "in Table 6 and Table 8 on the same thousand puzzles, and prints each "
+              "in Table 7 and Table 9 on the same thousand puzzles, and prints each "
               "measurement beside the figure this report states. It trains nothing and takes "
               "about ten minutes on a CPU or ninety seconds on one GPU. On the full test set "
               "all six measurements match: the classical solvers exactly, including 423 "
@@ -461,9 +507,9 @@ def build(out):
                 ["batch and steps", "256 for 120,000 steps; 150,000 for the 37.9M baseline; 64 for the matched injection arms"],
                 ["epochs", "307.2 at 120,000 steps, 384.0 at 150,000, 70.4 for the batch-64 arms"],
                 ["augmentation", "random digit relabelling resampled per batch"],
-                ["seeds", "two per configuration except where Table 6 and Table 7 state otherwise"]],
+                ["seeds", "two per configuration except where Table 7 and Table 8 state otherwise"]],
           widths=[Inches(1.45), Inches(4.85)],
-          caption="Table 3. Training configuration, identical across arms except for the "
+          caption="Table 4. Training configuration, identical across arms except for the "
                   "component being ablated.")
 
     # ---- 6.2 evidence -----------------------------------------------------
@@ -488,15 +534,17 @@ def build(out):
                 ["fix-directall-s0", "212k", "256", "110,000", "281.6", "0.0722", "22385574_0", "1 h 34 m"]],
           widths=[Inches(1.4), Inches(0.62), Inches(0.5), Inches(0.72), Inches(0.58),
                   Inches(0.72), Inches(1.06), Inches(0.7)],
-          caption="Table 4. Training record, a representative subset. All jobs ran on NVIDIA "
+          caption="Table 5. Training record, a representative subset. All jobs ran on NVIDIA "
                   "H100 nodes. The sixteen runs with a job identifier have their scheduler "
                   "logs published; together they account for 35.1 hours of recorded GPU time.")
     figure(doc, ncmfig / "training_curves_main.png", FULL,
            "Figure 3. Training loss for every batch-256 arm, seed mean with the min-max band "
-           "across seeds, logged every 5,000 steps. Board accuracy is given in the legend. "
-           "The 212,000-parameter model that solves 99.70% ends at a higher training loss "
-           "than the 37.9M model that solves 88.90%: the objectives differ, so loss levels "
-           "do not rank accuracy across arms. Section 7.2 returns to this.")
+           "across seeds, logged every 5,000 steps. The legend gives each arm's board "
+           "accuracy at both fixed decoding settings. Note that the 212,000-parameter model "
+           "which solves 99.60% ends at a higher training loss than the 37.9M model which "
+           "solves 88.35%, and that the two lowest curves belong to the two weakest arms at "
+           "one pass. The objectives differ, so loss levels do not rank accuracy across "
+           "arms; Section 7.2 returns to this.")
 
     # ---- 6.3 compute ------------------------------------------------------
     heading(doc, "6.3  Compute, measured", 2)
@@ -512,14 +560,18 @@ def build(out):
                 ["NCM at the paper's batch of 1,024", "25.5M + 14.9M codec",
                  "3.77 EFLOP (18x)", "22.4 GFLOP"]],
           widths=[Inches(2.25), Inches(1.25), Inches(1.25), Inches(1.55)],
-          caption="Table 5. Training and inference cost, counted with "
+          caption="Table 6. Training and inference cost, counted with "
                   "torch.utils.flop_counter on the code as run.")
     para(doc, "The comparison in Section 7.4 is therefore not one that favours us on budget. "
               "The architecture we compare against received 4.5 times our training compute "
               "when trained on our own data, and 18 times at the batch size its paper uses. "
-              "At twelve passes our inference cost is 1.2 times theirs; at a single pass, "
-              "where our model still solves 97.35% of the test set, it is roughly ten times "
-              "lower.")
+              "Inference runs the other way and we state it plainly. At one pass, where our "
+              "model already solves 97.35% of the test set, we use about a tenth of NCM's "
+              "per-puzzle cost, 2.3 GFLOP against 22.4. At twelve passes we are at 1.2 times "
+              "theirs. At the sixty-one passes our headline number uses, we spend 131 GFLOP "
+              "per puzzle, roughly six times NCM's. The parameter advantage is real and the "
+              "training-cost advantage is real; the inference advantage exists only at low "
+              "pass counts, and the headline setting is not one of them.")
 
     # ---- 7 evaluation ----------------------------------------------------
     heading(doc, "7.  Evaluation Results")
@@ -536,20 +588,42 @@ def build(out):
               "is exact search rather than a learned model. Two are neural and trained with "
               "the same objective as ours, and one is an autoregressive control.")
     heading(doc, "7.2  Main results", 2)
-    table(doc, [["method", "params", "1 pass", "best", "seeds"],
-                ["constraint propagation, no search", "—", "—", "42.90%", "measured"],
-                ["greedy MRV, one sweep", "—", "—", "5.90%", "measured"],
+    para(doc, "An earlier version of this report headlined a maximum over seventeen decoding "
+              "configurations, selected on the test set. That number is not defensible, so "
+              "it is gone. Every learned row below is reported at one configuration fixed "
+              "in advance and applied identically to every system: sixty-one denoising "
+              "passes. Both the one-pass and the sixty-one-pass column are given, each the "
+              "mean of two seeds, so no row depends on choosing a setting after seeing the "
+              "result. At the fixed setting our model scores 99.60% rather than the 99.70% "
+              "a best-of-seventeen sweep would report.")
+    table(doc, [["method", "params", "1 pass", "61 passes", "seeds"],
+                ["constraint propagation, no search", "—", "—", "42.90%", "deterministic"],
+                ["greedy MRV, one sweep", "—", "—", "5.90%", "deterministic"],
                 ["autoregressive prefix-LM", "2.4M", "—", "0.15%", "2"],
-                ["feed-forward denoiser, 12 layers", "37.9M", "40.10%", "88.90%", "2"],
-                ["feed-forward, 32 distinct layers", "6.34M", "70.20%", "94.50%", "2"],
-                [("recurrent, full method (ours)",), ("212k",), ("97.35%",), ("99.70%",), "2"],
+                ["feed-forward denoiser, 12 layers", "37.9M", "40.10%", "88.35%", "2"],
+                ["feed-forward, 32 distinct layers", "6.34M", "72.05%", "92.30%", "2"],
+                [("recurrent, full method (ours)",), ("212k",), ("97.35%",), ("99.60%",), "2"],
                 ["full backtracking search", "—", "—", "100%", "423 nodes"]],
-          widths=[Inches(2.35), Inches(0.8), Inches(0.85), Inches(0.85), Inches(0.85)],
-          caption="Table 6. Board accuracy on 1,000 held-out puzzles. All neural rows were "
-                  "trained at batch 256.")
+          widths=[Inches(2.3), Inches(0.78), Inches(0.82), Inches(0.92), Inches(0.98)],
+          caption="Table 7. Board accuracy on 1,000 held-out puzzles, two-seed means at a "
+                  "decoding setting fixed before measurement. All neural rows were trained "
+                  "at batch 256.")
     para(doc, "Parameters fall monotonically while accuracy rises: 37.9M to 6.34M to 212k "
-              "against 88.90%, 94.50% and 99.70%. The deeper model was trained for fewer "
-              "steps than the baseline it beats. Capacity was never the bottleneck.")
+              "against 88.35%, 92.30% and 99.60%. Capacity was never the bottleneck, and "
+              "the result is not an artefact of a lucky run: our weaker seed, at 99.50%, "
+              "still beats the stronger seed of every other model we trained. Nor is it a "
+              "training-budget effect in our favour, since the 37.9M baseline was given "
+              "150,000 steps against our 120,000.")
+    rich(doc, [("What the one-pass column shows. ", "b"),
+               "Restricted to a single pass, the three learned denoisers rank by effective "
+               "depth and not at all by parameter count: twelve layers reach 40.10%, "
+               "thirty-two distinct layers 72.05%, and sixty-four applications of one shared "
+               "block 97.35%. Extra passes then help the shallow model far more than ours, "
+               "because they are substituting at inference for the depth it lacks: the 37.9M "
+               "model gains 48.25 points going from one pass to sixty-one, and ours gains "
+               "2.25. A model that already reasons deeply enough inside a single pass has "
+               "little left for iteration to recover. This is the clearest statement of the "
+               "paper's claim that the task needs depth rather than width."])
     para(doc, "The autoregressive control is worth a sentence because it fails in an "
               "instructive way. It reaches a lower final training loss than our method, 0.0486 "
               "against 0.15, and solves 0.15% of the boards. Its errors compound and it cannot "
@@ -560,13 +634,21 @@ def build(out):
            "Figure 4. Board accuracy against the number of denoising passes. Dotted lines mark "
            "the two search-free classical solvers.")
     heading(doc, "7.3  Ablations and extrapolation", 2)
-    table(doc, [["configuration", "params", "board accuracy", "cost"],
-                ["full method", "212k", "99.70%", "—"],
-                ["without deep supervision", "212k", "97.75%", ("−1.95",)],
-                ["plain MDLM objective, no schedule matching", "212k", "96.55%", ("−3.15",)],
-                ["without weight sharing (32 distinct layers)", "6.34M", "94.50%", ("−5.20",)]],
-          widths=[Inches(2.9), Inches(0.8), Inches(1.3), Inches(0.75)],
-          caption="Table 7. Removing one component at a time, two seeds except where noted.")
+    table(doc, [["configuration", "params", "61 passes", "cost", "1 pass", "cost"],
+                ["full method", "212k", "99.60%", "—", "97.35%", "—"],
+                ["without deep supervision", "212k", "97.30%", ("−2.30",), "93.35%", ("−4.00",)],
+                ["plain MDLM, no schedule matching", "212k", "95.30%", ("−4.30",), "87.35%", ("−10.00",)],
+                ["without weight sharing (32 layers)", "6.34M", "92.30%", ("−7.30",), "72.05%", ("−25.30",)]],
+          widths=[Inches(2.25), Inches(0.62), Inches(0.82), Inches(0.62), Inches(0.72), Inches(0.72)],
+          caption="Table 8. Removing one component at a time, two seeds each, at both fixed "
+                  "decoding settings.")
+    para(doc, "Every component is worth more at one pass than at sixty-one, which is the "
+              "same effect from the other side: iteration at inference partly compensates "
+              "for a weaker training signal, so a sixty-one-pass comparison understates what "
+              "each ingredient contributes. Weight sharing is the largest single term in "
+              "both columns, and it is the one that also removes 97% of the parameters. "
+              "Input injection is retained in the architecture but is not claimed as a "
+              "contribution: in a matched test it is worth −0.95 points (Section 7.6).")
     para(doc, "Recurrence also extrapolates past the depth it was trained at. Trained with "
               "thirty-two applications and evaluated with sixty-four without any retraining, "
               "accuracy rises from 98.30% to 99.40%. This is what deep supervision predicts: "
@@ -584,12 +666,12 @@ def build(out):
               "and the graph must reproduce the fixture outputs exactly — and then scored it "
               "on the same 1,000 puzzles as everything else.")
     table(doc, [["system", "params", "passes", "board accuracy"],
-                [("ours, recurrent",), ("212k",), "61", ("99.70%",)],
+                [("ours, recurrent",), ("212k",), "61", ("99.60%",)],
                 ["constraint propagation, corrected", "—", "—", "42.90%"],
                 ["NCM sudoku-hard, published checkpoint", "25M", "12", ("30.40%",)],
                 ["greedy MRV", "—", "—", "5.90%"]],
           widths=[Inches(2.7), Inches(0.9), Inches(0.9), Inches(1.3)],
-          caption="Table 8. The state of the art measured on our benchmark, same boards for "
+          caption="Table 9. The state of the art measured on our benchmark, same boards for "
                   "every row.")
     para(doc, "Read alone, that table proves little. The published checkpoints were trained "
               "on puzzles carrying thirty to forty clues while ours carry twenty-one to "
@@ -602,7 +684,7 @@ def build(out):
                "our own 100,000-puzzle training split for the full 50,000 generator updates, "
                "with the tokenizer trained on the same split to 100% exact reconstruction. "
                "On our test set that model solves 3.90% of boards, having received 4.5 times "
-               "our training compute (Table 5). Test data was opened once, after the final "
+               "our training compute (Table 6). Test data was opened once, after the final "
                "checkpoint, with no test-based checkpoint selection."])
     rich(doc, [("Our model on their difficulty levels. ", "b"),
                "We generated 1,000 puzzles at each of NCM's own clue counts using the same "
@@ -614,21 +696,24 @@ def build(out):
                 ["40 clues (their easy level)", "99.1%", "96.3%", "100.0%", "100.0%"],
                 ["35 clues (their medium level)", "96.1%", "79.8%", "100.0%", "99.9%"],
                 ["30 clues (their hard level)", "86.6%", "36.6%", "99.9%", "99.9%"],
-                [("ours, 21-28 clues",), ("30.4%",), ("3.9%",), ("97.3%",), ("99.7%",)]],
+                [("ours, 21-28 clues",), ("30.4%",), ("3.9%",), ("97.3%",), ("99.6%",)]],
           widths=[Inches(2.1), Inches(1.1), Inches(1.15), Inches(1.0), Inches(0.95)],
-          caption="Table 9. Both models on both distributions, 1,000 puzzles per cell. The "
+          caption="Table 10. Both models on both distributions, 1,000 puzzles per cell. The "
                   "published NCM column reproduces its paper's reported figures, which is "
                   "what validates these generated sets.")
     para(doc, "The two directions agree. At NCM's hardest published level, which is inside "
               "its own training distribution and outside ours on the easy side, the 25M "
               "checkpoint solves 86.6% at twelve passes and our 212k model 99.9% at one. "
               "Trained on our data instead, with more compute than we used, the same "
-              "architecture reaches 3.90% where we reach 99.70%. This is still not a claim "
-              "to have beaten NCM under its authors' own recipe, which uses a batch four "
-              "times larger than we could afford and which we did not reproduce. What it "
-              "does establish is that the gap in Table 8 survives the removal of the "
-              "distribution confound, and that a published state-of-the-art model scores "
-              "below a correct classical solver on this benchmark.")
+              "architecture reaches 3.90% where we reach 99.60%. That 3.90% should be read "
+              "as a budget-matched reference rather than NCM's ceiling: the run was still "
+              "improving when the schedule ended, moving from 2.2% to 3.9% over its second "
+              "half, and it used a quarter of the batch size its paper specifies. We did "
+              "not reproduce the authors' own recipe and do not claim to have beaten it. "
+              "What the two directions together do establish is that the gap in Table 9 "
+              "survives the removal of the distribution confound, and that a published "
+              "state-of-the-art model scores below a correct classical solver on this "
+              "benchmark.")
     figure(doc, ncmfig / "difficulty_curve.png", Inches(5.6),
            "Figure 6. All three solvers by clue count, measured on the same boards. Note that "
            "on minimal puzzles the classical solver gets worse as clues increase: a minimal "
@@ -651,11 +736,24 @@ def build(out):
                 ["ours, same recipe", "RRN's 180k split", "212k", "99.61%", "99.88%"],
                 ["Recurrent Transformer, reported", "RRN's 180k split", "211k", "—", "99.50%"]],
           widths=[Inches(1.75), Inches(1.5), Inches(0.8), Inches(0.9), Inches(1.05)],
-          caption="Table 10. The RRN benchmark, 18,000 test puzzles. Our rows are measured; "
+          caption="Table 11. The RRN benchmark, 18,000 test puzzles. Our rows are measured; "
                   "the third is the figure its authors report on the same split.")
+    para(doc, "Because the RRN test split is a fixed 18,000 puzzles that both systems are "
+              "scored on, the margin can be tested rather than eyeballed. Treating the "
+              "published 99.50% as a fixed rate, our 17,984 correct boards out of 18,000 at "
+              "sixty-one passes give a one-sided binomial p below 1e-12, and still below "
+              "1e-18 if their figure is read at the top of its rounding interval. At one "
+              "pass, which is the comparison closest to matched inference depth, 17,944 of "
+              "18,000 gives p = 0.002 on the same conservative reading. On the 17-clue "
+              "column, 993 of 1,000 against their reported 96.7% gives p below 1e-7 at "
+              "sixty-one passes. The one place the lead is not significant is the 17-clue "
+              "column at a single pass, 97.2% against 96.7%, where p = 0.22; we report that "
+              "as a tie. These tests hold the comparison system's published rate fixed, "
+              "because we do not have its per-puzzle outputs and so cannot run the paired "
+              "test that would be preferable.")
     para(doc, "Two things follow. The model holds 99.3% on the seventeen-clue puzzles, the "
               "hardest column of a benchmark whose easy end it was never trained for, so the "
-              "99.70% on our own benchmark is not an artefact of the benchmark. And training "
+              "99.60% on our own benchmark is not an artefact of the benchmark. And training "
               "on RRN's own distribution instead, with the identical recipe and step count, "
               "changes the result by twenty-two puzzles out of 18,000, which is not a "
               "difference at one seed per arm. The recipe needed no retuning to move "
@@ -710,12 +808,20 @@ def build(out):
                "Our contribution is an independent reproduction at a much smaller scale, a "
                "benchmark that discriminates, classical baselines this literature omits, and "
                "a measured comparison against a published state-of-the-art model."], bullet=True)
-    rich(doc, [("Selection on the test set. ", "b"),
-               "The best column in Table 6 is a maximum over sixteen decoding configurations "
-               "chosen on the test set, with no validation split anywhere in the pipeline. "
-               "Generating a validation set and re-reporting at a single fixed decoding "
-               "setting is the first thing we would do next; we expect the headline number to "
-               "move down slightly."], bullet=True)
+    rich(doc, [("Selection on the test set, now removed. ", "b"),
+               "Earlier versions headlined a maximum over seventeen decoding configurations "
+               "chosen after seeing test results. Every learned number in this report is "
+               "now quoted at one setting fixed in advance and applied to every system, "
+               "which moved our headline from 99.70% to 99.60% and cost the baselines more "
+               "than it cost us. What remains is that the setting was fixed by judgement "
+               "rather than on a validation split, because the pipeline still has no "
+               "validation split; building one is the first thing we would add."], bullet=True)
+    rich(doc, [("Baseline learning rates were not swept. ", "b"),
+               "The 37.9M baseline was trained at 1e-4 and the smaller models at 3e-4, each "
+               "chosen once rather than tuned per arm. A sweep could move the baselines and "
+               "we did not run one. To change the conclusion it would have to move the "
+               "37.9M model by more than eleven points at sixty-one passes, and by more "
+               "than fifty-seven at one pass."], bullet=True)
     rich(doc, [("Thin seeds, partly addressed. ", "b"),
                "Two arms that previously rested on one seed now have two: the 32-layer arm "
                "at batch 256, whose second seed reproduces 94.50% exactly, and the "
@@ -737,7 +843,7 @@ def build(out):
                "September. Their result files and training logs survive and are published, "
                "and the numbers in this report were computed before the deletion, but those "
                "baselines can no longer be scored on new test sets. That is why none of them "
-               "appears in Table 9 or Table 10, where only our own model is carried onto new "
+               "appears in Table 10 or Table 11, where only our own model is carried onto new "
                "benchmarks."], bullet=True)
     rich(doc, [("Below current recursive reasoners where search is required. ", "b"),
                "On Sudoku-Extreme, zero-shot, the model solves 40.25% against 87.4% for TRM "
@@ -777,12 +883,12 @@ def build(out):
                 ["model.pt and result.json per run", "the trained weights and the full argument namespace and decoding sweep behind each row"],
                 ["per-step training loss, all runs, one CSV", "the loss curves of Figure 3, rebuildable rather than asserted"],
                 ["scheduler logs for sixteen runs, with job identifiers", "that those jobs ran, on which partition, for how long, with loss against wall clock"],
-                ["the generated benchmark and the clue-count test sets", "that Table 9's distributions are what we say, and reusable by others"],
+                ["the generated benchmark and the clue-count test sets", "that Table 10's distributions are what we say, and reusable by others"],
                 ["NCM-on-our-data weights, config and per-puzzle predictions", "Section 7.4's 3.90%, inspectable puzzle by puzzle"],
-                ["measured FLOP counts", "Table 5's compute figures"],
+                ["measured FLOP counts", "Table 6's compute figures"],
                 ["reproduce.py", "all of the above, checked in one command"]],
           widths=[Inches(2.55), Inches(3.75)],
-          caption="Table 11. Published artifacts. Code is on GitHub; weights, logs, test "
+          caption="Table 12. Published artifacts. Code is on GitHub; weights, logs, test "
                   "sets and curves are on the Hugging Face Hub.")
     para(doc, "Code: github.com/GIND123/MSML612. Weights, training logs, loss curves, "
               "generated test sets and the revision experiments: "
@@ -809,8 +915,12 @@ def build(out):
         "The 180k/18k Sudoku split used for the zero-shot evaluation in Section 7.5.",
         "Wang, G., Li, J., Sun, Y., Chen, X., Liu, C., Wu, Y., Lu, M., Song, S., and Yadkori, "
         "Y. A. Hierarchical Reasoning Model. 2025. Source of the Sudoku-Extreme benchmark.",
-        "Jolicoeur-Martineau, A. Less is More: Recursive Reasoning with Tiny Networks. 2025. "
-        "Reported 87.4% on Sudoku-Extreme at 5M parameters.",
+        "Jolicoeur-Martineau, A. Less is More: Recursive Reasoning with Tiny Networks. "
+        "2025. arXiv:2510.04871. Reported 87.4% on Sudoku-Extreme at 5M parameters.",
+        "Drozdova, A., et al. Diffusion as a Training Curriculum for Timestep-Free "
+        "Iterative Reasoning. Preprint, 2026. arXiv:2609.01449.",
+        "Casado Noguerales, J., et al. Binary Discrete Diffusion: Candidate-Set Diffusion "
+        "for Logic and Planning Tasks. Preprint, 2026. arXiv:2610.28543.",
         "Dehghani, M., Gouws, S., Vinyals, O., Uszkoreit, J., and Kaiser, Ł. Universal "
         "Transformers. ICLR, 2019.",
         "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, "
