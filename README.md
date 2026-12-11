@@ -32,13 +32,13 @@ hand-written, the primary benchmark generated rather than downloaded.
 > | **A hard replacement benchmark**, 100k/1k, 21–28 clues, uniqueness re-verified after every cell removal, train/test leakage checked up to digit relabelling | Propagation solves 42.9% of it |
 > | **Classical solver baselines** measured on our own test set | R-MDM compares only against neural baselines |
 > | **Independent reproduction** that recursion substitutes for parameters, at two separate training budgets | Confirms R-MDM |
-> | **The state of the art, measured rather than cited.** The published NCM checkpoints ([arXiv:2610.14162](https://arxiv.org/abs/2610.14162)) scored on our own 1,000 puzzles | 30.40% against our 99.70%, out of distribution for them. At their own 30-clue level: 86.6% against our 99.9% ([revision §2](revision/README.md#2-distribution-shift-ncms-own-difficulty-levels)) |
-> | **NCM trained on our data.** The official NCM modules trained from scratch on our training split, for the full 50,000 generator updates | **3.90%** against our 99.70% on the same 1,000 puzzles, with 4.5× our training compute ([revision §1](revision/README.md#1-ncm-trained-on-our-data)) |
+> | **The state of the art, measured rather than cited.** The published NCM checkpoints ([arXiv:2610.14162](https://arxiv.org/abs/2610.14162)) scored on our own 1,000 puzzles | 30.40% against our 99.60%, out of distribution for them. At their own 30-clue level: 86.6% against our 99.9% ([revision §2](revision/README.md#2-distribution-shift-ncms-own-difficulty-levels)) |
+> | **NCM trained on our data.** The official NCM modules trained from scratch on our training split, for the full 50,000 generator updates | **3.90%** against our 99.60% on the same 1,000 puzzles, with 4.5× our training compute ([revision §1](revision/README.md#1-ncm-trained-on-our-data)) |
 > | **The RRN benchmark, zero-shot.** Our model, trained only on our split, scored on all 18,000 RRN test puzzles (17–34 clues) | **99.91%**; trained on RRN instead, 99.88%. The Recurrent Transformer reports 99.5% after training on RRN ([revision §5](revision/README.md#5-the-rrn-benchmark)) |
 > | ~~**Constraint propagation solves 3.0%** of our benchmark~~ | **Corrected.** Our solver contradicted itself on 875 of 1,000 puzzles. Fixed, it solves **42.90%**, so the margin is 2.3× rather than 33× |
 > | ~~**Input injection** — re-adding the token embedding at every recursion~~ | **Retracted.** Worth **+0.05** in a matched test (§2b), **−0.95** with a second seed per arm. The +5.60 previously claimed here was a batch-size artefact. |
 >
-> **We do not claim to beat R-MDM.** Our 99.70% at 212k parameters and their best
+> **We do not claim to beat R-MDM.** Our 99.60% at 212k parameters and their best
 > Sudoku result — 99.8% valid-puzzle rate at 10.6M — are measured on **different
 > datasets with different metrics**: theirs asks whether the finished board is
 > legal, ours whether all 81 cells match the one correct solution. A like-for-like
@@ -84,7 +84,7 @@ seconds with `--device cuda`, or `--quick` for a 200-puzzle smoke test.
   ok  greedy MRV, one sweep                    5.90%   reported   5.90%
   ok  full backtracking search               100.00%   reported 100.00%   423 nodes/puzzle
   ok  ours, 1 pass                            97.30%   reported  97.35%   212k params
-  ok  ours, 61 passes                         99.50%   reported  99.70%   212k params
+  ok  ours, 61 passes                         99.50%   reported  99.60%   212k params
   ok  NCM sudoku-hard                         30.50%   reported  30.40%   12 levels
 
   6 of 6 measurements matched the reported figures within 1.0 points.
@@ -120,31 +120,39 @@ randomised backtracking fill of an empty grid, reaching the full ≈6.7×10²¹ 
 
 ![passes](figures/sud_fig1_passes.png)
 
-| method | params | 1 pass | best | n | per-seed |
+| method | params | 1 pass | 61 passes | n | per-seed at 61 |
 |---|---|---|---|---|---|
 | constraint propagation (no search) | – | – | **42.90%** | – | measured |
 | greedy MRV, one sweep | – | – | 5.90% | – | measured |
 | autoregressive prefix-LM ¹ | 2.4M | – | 0.15% | 2 | 0.3, 0.0 |
-| direct recurrent classifier ¹ | 212k | 10.5% | 31.00% | 4 | 6.6, 21.4, 40.9, 55.1 |
-| feed-forward diffusion, MDLM | 37.9M | 4.40% | 88.15% | 2 | 89.0, 87.3 |
-| feed-forward diffusion, schedule-matched | 37.9M | 40.10% | 88.90% | 2 | 88.3, 89.5 |
-| feed-forward, **32 distinct layers** @bs256 ³ | 6.34M | 72.05% | 94.50% | 2 | 94.5, 94.5 |
-| feed-forward, **32 distinct layers** @bs64 ² | 6.34M | – | 83.40% | 1 | 83.4 |
-| recurrent, **no input injection** @bs64 ² | 212k | – | 94.10% | 2 | 93.0, 95.2 |
-| recurrent diffusion, MDLM | 212k | 87.35% | 96.55% | 2 | 97.1, 96.0 |
-| recurrent, **no deep supervision** | 212k | 93.35% | 97.75% | 2 | 97.3, 98.2 |
-| **recurrent diffusion, full method** | **212k** | **97.35%** | **99.70%** | 2 | 99.6, 99.8 |
+| direct recurrent classifier ¹ | 212k | 14.30% | 11.72% | 4 | 45.2, 1.4, 0.3, 0.0 |
+| feed-forward diffusion, MDLM | 37.9M | 4.40% | 87.60% | 2 | 87.9, 87.3 |
+| feed-forward diffusion, schedule-matched | 37.9M | 40.10% | 88.35% | 2 | 88.3, 88.4 |
+| feed-forward, **32 distinct layers** @bs256 ³ | 6.34M | 72.05% | 92.30% | 2 | 92.8, 91.8 |
+| feed-forward, **32 distinct layers** @bs64 ² | 6.34M | 6.20% | 81.70% | 1 | 81.7 |
+| recurrent, **no input injection** @bs64 ² | 212k | 75.15% | 93.45% | 2 | 94.4, 92.5 |
+| recurrent diffusion, MDLM | 212k | 87.35% | 95.30% | 2 | 95.9, 94.7 |
+| recurrent, **no deep supervision** | 212k | 93.35% | 97.30% | 2 | 97.0, 97.6 |
+| **recurrent diffusion, full method** | **212k** | **97.35%** | **99.60%** | 2 | 99.5, 99.7 |
 | full backtracking search | – | – | 100% | – | 423 nodes mean |
 
 ³ Seed 1 trained in the revision ([revision §4b](revision/README.md#4b-32-distinct-layers-at-batch-256)); 1 pass 70.2 and 73.9.
+
+**Every learned figure on this page is quoted at one decoding setting fixed in
+advance — 61 denoising passes — and averaged over seeds.** Earlier versions
+headlined the best of a seventeen-configuration sweep selected on the test set,
+which is not defensible: it put us at 99.70% rather than 99.60%, and it
+flattered the baselines more than it flattered us. Where a best-of-sweep number
+still appears it is labelled as one.
 
 ² The `@bs64` rows are a **separate training budget** and must not be compared
 against the `@bs256` rows. Comparing across them is exactly the error that
 produced the retracted +5.60 (§2b) and the false "depth is worthless" claim (§4).
 
 ¹ Both are **our reimplementations of other people's methods, and both failed to
-reproduce their published results** — the recurrent classifier reaches 31%
-against a reported 99.5%. These are reported as our implementation failing, **not
+reproduce their published results** — the recurrent classifier averages 11.72%
+at the fixed setting against a reported 99.5%, and is wildly unstable across
+runs (45.2, 1.4, 0.3, 0.0). These are reported as our implementation failing, **not
 as comparisons we won**, and they are excluded from the margin table below.
 
 ### Comparison against the state of the art (R-MDM)
@@ -231,8 +239,8 @@ inside each:
 
 | budget | 32-layer feed-forward, 6.34M | recurrent 1 layer × 32, 212k | gain |
 |---|---|---|---|
-| batch 256, 120k steps | 94.50% (n=2) | **99.70%** (n=2) | **+5.20** at 30× fewer params |
-| batch 64, 110k steps, injection off both sides | 83.40% (n=1) | **94.10%** (n=2) | **+10.70** at 30× fewer params |
+| batch 256, 120k steps | 92.30% (n=2) | **99.60%** (n=2) | **+7.30** at 30× fewer params |
+| batch 64, 110k steps, injection off both sides | 81.70% (n=1) | **93.45%** (n=2) | **+11.75** at 30× fewer params |
 
 ### The state of the art, measured on our benchmark
 
@@ -243,7 +251,7 @@ published, so unlike R-MDM it can be *measured* here instead of cited.
 
 | system | params | passes | board accuracy |
 |---|---|---|---|
-| **this work** | **212k** | 61 | **99.70%** |
+| **this work** | **212k** | 61 | **99.60%** |
 | constraint propagation, corrected | – | – | 42.90% |
 | NCM `sudoku-hard`, published checkpoint | 25M | 12 | **30.40%** |
 | greedy MRV | – | – | 5.90% |
@@ -302,13 +310,13 @@ set the decoder may fill.
 
 | beaten | their score | ours | margin |
 |---|---|---|---|
-| constraint propagation (no search) | 42.90% | 99.70% | **2.3×** |
-| greedy MRV | 5.90% | 99.70% | **17×** |
-| feed-forward diffusion, 37.9M params | 88.90% | 99.70% | **+10.80 pts, 180× fewer params** |
-| feed-forward, 32 distinct layers, 6.34M | 94.50% | 99.70% | **+5.20 pts, 30× fewer params** |
+| constraint propagation (no search) | 42.90% | 99.60% | **2.3×** |
+| greedy MRV | 5.90% | 99.60% | **17×** |
+| feed-forward diffusion, 37.9M params | 88.35% | 99.60% | **+11.25 pts, 180× fewer params** |
+| feed-forward, 32 distinct layers, 6.34M | 92.30% | 99.60% | **+7.30 pts, 30× fewer params** |
 
 Every baseline in this table was **measured on our own test set**, not cited, and
-every neural row was trained at **batch 256**, the same budget as the 99.70%.
+every neural row was trained at **batch 256**, the same budget as the 99.60%.
 
 #### A correction to the classical baseline
 
@@ -331,7 +339,7 @@ The saturation finding is unaffected — a strictly stronger solver still finish
 the SATNet split it already solved completely — and no neural number moves.
 
 **Deliberately excluded:** our autoregressive prefix-LM (0.15%) and direct
-recurrent classifier (31.00%). Both are **our** reimplementations of other
+recurrent classifier (11.72%). Both are **our** reimplementations of other
 people's methods and both failed to reproduce their published results (footnote
 ¹). A "665× margin" over our own broken code would measure our implementation,
 not our method, so it is not claimed. They remain in the results table above so
@@ -342,7 +350,7 @@ search rather than a learned model and needs 423 search nodes per puzzle on
 average.
 
 Against published specialised solvers the position is **comparable, not
-superior**: 99.70% at 212k parameters against the Recurrent Transformer's 99.5%
+superior**: 99.60% at 212k parameters against the Recurrent Transformer's 99.5%
 at 211k — but on a clue distribution that excludes the hardest 17-clue instances
 (§8). Same league, different test set.
 
@@ -360,8 +368,9 @@ fixed 12-layer network cannot express thirty rounds at any width.
 ![ablation](figures/sud_fig4_ablation.png)
 
 **Compare only within a batch size.** An earlier version of this table pooled a
-32-layer run at batch 256 (94.50%) with one at batch 64 (83.40%) into a single
-"88.95%" that belonged to neither, and then read the ladder off that number. Two
+32-layer run at batch 256 with one at batch 64 into a single number that
+belonged to neither — on the best-of-sweep figures then in use, 94.50% and
+83.40% pooled to "88.95%", and then read the ladder off that number. Two
 published conclusions came out of that artefact and both were wrong. They are
 corrected below.
 
@@ -369,12 +378,12 @@ corrected below.
 
 | step | configuration | params | board | gain |
 |---|---|---|---|---|
-| baseline | feed-forward, d=512, 12 layers, 150k steps | 37.9M | 88.90% (n=2) | – |
-| + depth, − width | feed-forward, d=128, 32 layers, 120k steps | 6.34M | 94.50% (n=2) | **+5.60** |
-| + weight sharing | recurrent, d=128, 1 layer × 32, 120k steps | **212k** | **99.70%** (n=2) | **+5.20** |
+| baseline | feed-forward, d=512, 12 layers, 150k steps | 37.9M | 88.35% (n=2) | – |
+| + depth, − width | feed-forward, d=128, 32 layers, 120k steps | 6.34M | 92.30% (n=2) | **+3.95** |
+| + weight sharing | recurrent, d=128, 1 layer × 32, 120k steps | **212k** | **99.60%** (n=2) | **+7.30** |
 
 **Parameters fall monotonically and accuracy rises monotonically**: 37.9M →
-6.34M → 212k against 88.90% → 94.50% → 99.70%. The deeper model even trained for
+6.34M → 212k against 88.35% → 92.30% → 99.60%. The deeper model even trained for
 *fewer* steps than the baseline it beats. Capacity was never the bottleneck;
 iteration count is.
 
@@ -382,8 +391,8 @@ iteration count is.
 
 | step | configuration | params | board | gain |
 |---|---|---|---|---|
-| baseline | feed-forward, d=128, 32 layers | 6.34M | 83.40% (n=1) | – |
-| + weight sharing | recurrent, d=128, 1 layer × 32 | **212k** | **94.10%** (n=2) | **+10.70** |
+| baseline | feed-forward, d=128, 32 layers | 6.34M | 81.70% (n=1) | – |
+| + weight sharing | recurrent, d=128, 1 layer × 32 | **212k** | **93.45%** (n=2) | **+11.75** |
 
 ### Two corrections to earlier versions of this table
 
@@ -402,12 +411,17 @@ Two further ablations on the full method:
 
 | ingredient removed | board | cost |
 |---|---|---|
-| deep supervision (supervise only the last recurrence) | 97.75% | **−1.95** |
-| schedule matching (plain MDLM objective) | 96.55% | **−3.15** |
+| deep supervision (supervise only the last recurrence) | 97.30% | **−2.30** |
+| schedule matching (plain MDLM objective) | 95.30% | **−4.30** |
 
-Note the variance: the 32-layer row is **94.5 / 83.4** (sd 5.55), by far the
-least stable configuration tested. The full method is the most stable at
-**99.6 / 99.8** (sd 0.10).
+At one pass each component is worth considerably more — deep supervision
+**−4.00**, schedule matching **−10.00**, weight sharing **−25.30** — because
+iteration at inference partly compensates for a weaker training signal, so a
+61-pass comparison understates every ingredient.
+
+Note the variance: at batch 256 the 32-layer row is **92.8 / 91.8** and the full
+method **99.5 / 99.7**, the most stable configuration tested. The genuinely
+unstable arm is the direct classifier, which spans 45.2 to 0.0.
 
 ## 5. Recurrence extrapolates past its training depth
 
@@ -456,8 +470,8 @@ propagation solves **100%** of the standard SATNet split and **43%** of ours.
 | baseline | final training loss | board accuracy |
 |---|---|---|
 | autoregressive prefix-LM | **0.0486** | 0.15% |
-| direct classifier, all-cell supervision | **0.0722** | 31.00% |
-| **recurrent diffusion (ours)** | 0.15 | **99.70%** |
+| direct classifier, all-cell supervision | **0.0722** | 11.72% |
+| **recurrent diffusion (ours)** | 0.15 | **99.60%** |
 
 Both non-diffusion baselines reach **lower training loss than our method and
 solve almost nothing.** Autoregressive errors compound unrecoverably — it cannot
@@ -500,7 +514,7 @@ it, not because we can show it helps. **Deep supervision** forces each applicati
 to be a valid one-step refinement rather than letting the stack learn one
 entangled R-step function, and it is what makes R = 64 inference work after
 R = 32 training (§5); unlike injection, it is load-bearing — removing it costs
-1.95 points (99.70% → 97.75%, both n=2 at batch 256).
+2.30 points (99.60% → 97.30%, both n=2 at batch 256).
 
 ## 8. Published results and their distributions
 
@@ -511,7 +525,7 @@ R = 32 training (§5); unlike injection, it is load-bearing — removing it cost
 | RRN | 96.7% | RRN hard, 17 clues | 201k | Palm et al., NeurIPS 2018 |
 | Recurrent Transformer | 99.5% | RRN, 17–34 clues | 211k | Yang et al., 2023 |
 | Recurrent Transformer | 96.7% | RRN hardest, 17 clues | 211k | Yang et al., 2023 |
-| **this work** | **99.70%** | **ours, 20–30 clues** | **212k** | — |
+| **this work** | **99.60%** | **ours, 20–30 clues** | **212k** | — |
 | **this work, zero-shot** | **99.91%** | RRN, 17–34 clues (18,000 test puzzles) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 | **this work, zero-shot** | **99.30%** | RRN hardest, 17 clues (1,000) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
 | this work, trained on RRN | 99.88% | RRN, 17–34 clues (18,000 test puzzles) | 212k | [revision §5](revision/README.md#5-the-rrn-benchmark) |
@@ -573,7 +587,8 @@ comparison that would place this method, and it has not been run. Scored with
   conclusion (§4). At batch 256 it is now n = 2 (94.5, 94.5); at batch 64, n = 1.
 - **Several arms are n = 1.** The injection-ON arm of §2b and the 32-layer @bs256
   arm now have second seeds ([revision §4](revision/README.md#4-additional-seeds));
-  the second 32-layer seed reproduces 94.50% exactly. Two seeds of one
+  the second 32-layer seed reproduces the first seed's best-of-sweep 94.50%
+  exactly, and the two agree to 92.8 / 91.8 at the fixed setting. Two seeds of one
   configuration differ by up to 67 points at NFE 1 and 0.5 at NFE 61, so low-NFE
   numbers in this report carry little information.
 - **Compute exhausted.** 3,030 of 3,000,000 billing-minutes remained at the end;
@@ -677,7 +692,7 @@ either path needs.
 curl -L -o forsai.tgz https://huggingface.co/GOVINDFROM/parallel-consistent-masked-diffusion/resolve/main/forsai.tgz
 tar xzf forsai.tgz                      # -> data/sudoku_hard/ and runs/*/
 
-# our model on the test set                                   -> 99.70%
+# our model on the test set (seed 0 alone; 99.60% is the two-seed mean) -> 99.50%
 python ncm/eval_ours.py --run runs/rec1-full-s0 --data data/sudoku_hard --passes 61     --out ncm/results/ours_rec_full_61.json
 
 # the classical solvers on the same boards     -> 42.90%, 5.90%, 100%
