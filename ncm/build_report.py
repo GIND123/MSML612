@@ -307,7 +307,8 @@ def build(out):
                  "86.6%, NCM, 25M, 12 passes", "+13.3 pts, 120x fewer params"],
                 ["RRN test split, 18,000 puzzles, zero-shot", "99.91%",
                  "99.5% reported, Recurrent Transformer, 211k", "p < 1e-12"],
-                ["RRN, 1 pass", "99.69%", "99.5% reported, same system", "p = 0.002"],
+                ["RRN, 1 pass, nearest to matched depth", "99.69%",
+                 "99.5% reported, same system", "p = 0.002"],
                 ["RRN, 17-clue column, 1,000 puzzles", "99.30%",
                  "96.7% reported, Recurrent Transformer and RRN; 6.1% SATNet",
                  "p < 1e-7"],
@@ -497,6 +498,12 @@ def build(out):
               "examples, or 307.2 epochs of the training split. Digit relabelling is resampled "
               "every batch, so the model almost never sees the identical board twice even "
               "across 307 epochs.")
+    para(doc, "One setting is not held constant and should be called out. The 37.9M "
+              "baseline trains at 1e-4 where the 212k and 6.34M models train at 3e-4, "
+              "following the ordinary practice of lowering the learning rate as width "
+              "grows; at 512 wide and twelve layers it is a different optimisation problem "
+              "from a 128-wide block. Each rate was chosen once for its model scale and "
+              "neither was swept, which Section 8 records as a limitation.")
     table(doc, [["setting", "value"],
                 ["objective", "schedule-matched masked diffusion, K = 8 decoding passes, lambda = 1.0"],
                 ["recurrence", "R = 32 applications in training, 64 at inference, weights shared"],
@@ -625,12 +632,29 @@ def build(out):
                "little left for iteration to recover. This is the clearest statement of the "
                "paper's claim that the task needs depth rather than width."])
     para(doc, "The autoregressive control is worth a sentence because it fails in an "
-              "instructive way. It reaches a lower final training loss than our method, 0.0486 "
-              "against 0.15, and solves 0.15% of the boards. Its errors compound and it cannot "
-              "revise, so one wrong cell destroys the board. This is the clearest evidence we "
-              "have for the diffusion framing itself, and it is also why we report board "
-              "accuracy rather than loss.")
-    figure(doc, fig / "sud_fig1_passes.png", FULL,
+              "instructive way. It reaches a lower final training loss than our method, "
+              "0.0486 against 0.15, and solves 0.15% of the boards. Its errors compound and "
+              "it cannot revise, so one wrong cell destroys the board. This is the clearest "
+              "evidence we have for the diffusion framing itself, and it is also why we "
+              "report board accuracy rather than loss. We present it as a control rather "
+              "than as a finding: the difficulty of plain left-to-right generation on Sudoku "
+              "is already established in the literature, and our number is consistent with "
+              "it rather than new.")
+    rich(doc, [("A reproduction that failed. ", "b"),
+               "We also reimplemented the direct recurrent classifier of Yang et al. (2023) "
+               "under our own training setup, and it did not come close to their published "
+               "99.5%. Across four runs it averages 11.72% at the fixed sixty-one-pass "
+               "setting, and the spread between runs is extreme: 0.0%, 0.3%, 1.4% and "
+               "45.2%, with the best single configuration of the best run reaching 55.1%. "
+               "We have not explained the gap, and an unstable reimplementation is a "
+               "statement about our setup before it is a statement about theirs. It is not "
+               "used as "
+               "evidence anywhere in this report, and we do not present it as a refutation "
+               "of their result; it is reported so that the failure is visible rather than "
+               "quietly dropped. Because of it, the comparison against their system is made "
+               "on their own benchmark instead, in Section 7.5, where our model is scored "
+               "directly against their published figure."])
+    figure(doc, fig / "sud_fig1_passes.png", Inches(5.0),
            "Figure 4. Board accuracy against the number of denoising passes. Dotted lines mark "
            "the two search-free classical solvers.")
     heading(doc, "7.3  Ablations and extrapolation", 2)
@@ -751,6 +775,18 @@ def build(out):
               "as a tie. These tests hold the comparison system's published rate fixed, "
               "because we do not have its per-puzzle outputs and so cannot run the paired "
               "test that would be preferable.")
+    rich(doc, [("Why the margin exists. ", "b"),
+               "The Recurrent Transformer and our model have almost the same parameter "
+               "count and both iterate, so the difference is not capacity or depth; it is "
+               "what each is trained to do. Ours is trained as a denoiser on partly filled "
+               "boards, at every masking ratio the decoder will actually encounter. At "
+               "inference it can therefore commit only the cells it is sure of, hand itself "
+               "a board with fewer blanks, and run again on a strictly easier instance. A "
+               "classifier trained to emit the whole grid in one shot has no such move "
+               "available: it must produce every cell at the same confidence it had at the "
+               "start. The schedule-matching result in Table 8 is the same mechanism "
+               "measured internally, which is why removing it costs ten points at one pass "
+               "and only four at sixty-one."])
     para(doc, "Two things follow. The model holds 99.3% on the seventeen-clue puzzles, the "
               "hardest column of a benchmark whose easy end it was never trained for, so the "
               "99.60% on our own benchmark is not an artefact of the benchmark. And training "
@@ -822,7 +858,10 @@ def build(out):
                "we did not run one. To change the conclusion it would have to move the "
                "37.9M model by more than eleven points at sixty-one passes, and by more "
                "than fifty-seven at one pass."], bullet=True)
-    rich(doc, [("Thin seeds, partly addressed. ", "b"),
+    rich(doc, [("Two seeds per configuration. ", "b"),
+               "Every arm in Tables 7 and 8 is the mean of two seeds, which is enough to "
+               "show a direction and not enough to put an interval on it. We report both "
+               "per-seed values wherever a claim rests on the gap. "
                "Two arms that previously rested on one seed now have two: the 32-layer arm "
                "at batch 256, whose second seed reproduces 94.50% exactly, and the "
                "injection-ON arm, whose second seed is what withdrew the injection claim. "
