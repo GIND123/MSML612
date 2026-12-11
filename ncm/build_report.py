@@ -358,6 +358,26 @@ def build(out):
                "step, and Yang et al. (2023) do the same across their recurrences. We adopt "
                "the device and measure what it is worth inside a diffusion objective "
                "(Table 8), which is the part that was open."])
+    rich(doc, [("Discrete diffusion on Sudoku, and why the split matters. ", "b"),
+               "Ye et al. (2025) reach 100% on Sudoku with a 6M-parameter multi-granularity "
+               "diffusion model, against 20.7% for their autoregressive comparison. Their "
+               "split is 100,000 training and 1,000 test puzzles drawn from Park's "
+               "one-million-game collection; the paper does not state the clue counts and "
+               "reports no search-free classical baseline on it. We therefore cannot place "
+               "our 99.60% beside their 100%, and we do not. The point is the one Section "
+               "4.1 makes: a Sudoku result is uninterpretable without knowing what a "
+               "forty-line solver scores on the same boards, and that figure is almost "
+               "never reported."])
+    rich(doc, [("Decoding order is a first-class variable. ", "b"),
+               "Kim et al. (2025) show that on Sudoku the order in which a masked diffusion "
+               "model commits cells dominates its accuracy: adaptive decoding takes a "
+               "pretrained model from under 7% to roughly 90%, beating autoregressive "
+               "models seven times larger. Our confidence-threshold and entropy-budget "
+               "decoders are instances of the adaptive family they analyse, and their "
+               "result is the reason Section 7.2 fixes one decoding setting in advance "
+               "rather than reporting the best of a sweep. When the decoder is that "
+               "sensitive, a maximum over seventeen configurations is reporting the search, "
+               "not the model."])
     rich(doc, [("Current recursive reasoners. ", "b"),
                "A 2025 to 2026 line of work reports on Sudoku-Extreme, a harder benchmark "
                "whose puzzles mostly require search: the Hierarchical Reasoning Model (Wang "
@@ -602,7 +622,11 @@ def build(out):
               "passes. Both the one-pass and the sixty-one-pass column are given, each the "
               "mean of two seeds, so no row depends on choosing a setting after seeing the "
               "result. At the fixed setting our model scores 99.60% rather than the 99.70% "
-              "a best-of-seventeen sweep would report.")
+              "a best-of-seventeen sweep would report. This matters more for masked "
+              "diffusion than it would elsewhere: Kim et al. (2025) show that decoding "
+              "order alone can move a pretrained model on Sudoku from under 7% to about "
+              "90%, so a maximum taken over decoding configurations is substantially a "
+              "measurement of the search over those configurations.")
     table(doc, [["method", "params", "1 pass", "61 passes", "seeds"],
                 ["constraint propagation, no search", "—", "—", "42.90%", "deterministic"],
                 ["greedy MRV, one sweep", "—", "—", "5.90%", "deterministic"],
@@ -956,6 +980,12 @@ def build(out):
         "Y. A. Hierarchical Reasoning Model. 2025. Source of the Sudoku-Extreme benchmark.",
         "Jolicoeur-Martineau, A. Less is More: Recursive Reasoning with Tiny Networks. "
         "2025. arXiv:2510.04871. Reported 87.4% on Sudoku-Extreme at 5M parameters.",
+        "Ye, J., Gong, S., Chen, L., Zheng, L., Gao, J., Shi, H., Wu, C., Jiang, X., "
+        "Li, Z., Bi, W., and Kong, L. Beyond Autoregression: Discrete Diffusion for "
+        "Complex Reasoning and Planning. ICLR, 2025. arXiv:2410.14157.",
+        "Kim, J., Shah, K., Kontonis, V., Kakade, S., and Chen, S. Train for the Worst, "
+        "Plan for the Best: Understanding Token Ordering in Masked Diffusions. ICML, 2025, "
+        "PMLR 267:30749-30768. arXiv:2502.06768.",
         "Drozdova, A., et al. Diffusion as a Training Curriculum for Timestep-Free "
         "Iterative Reasoning. Preprint, 2026. arXiv:2609.01449.",
         "Casado Noguerales, J., et al. Binary Discrete Diffusion: Candidate-Set Diffusion "

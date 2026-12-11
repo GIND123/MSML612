@@ -464,6 +464,10 @@ minimal-puzzle generation gets sharply more expensive, to find where it breaks.
 
 Why the benchmark was generated rather than downloaded: search-free constraint
 propagation solves **100%** of the standard SATNet split and **43%** of ours.
+Published Sudoku results are hard to read without that figure: Ye et al. (2025)
+report **100%** with 6M parameters on a split from Park's one-million-game
+collection, giving neither its clue counts nor what a classical solver scores on
+it.
 
 ## 6. The instructive failure: low loss, no capability
 
@@ -669,6 +673,17 @@ symmetry that leaves the constraint structure untouched.
 - Wang et al. *Hierarchical Reasoning Model.* 2025 — introduces Sudoku-Extreme.
 - Jolicoeur-Martineau. *Less is More: Recursive Reasoning with Tiny Networks.*
   2025. [arXiv:2510.04871](https://arxiv.org/abs/2510.04871)
+- Ye, Gong, Chen et al. *Beyond Autoregression: Discrete Diffusion for Complex
+  Reasoning and Planning.* ICLR 2025.
+  [arXiv:2410.14157](https://arxiv.org/abs/2410.14157) — 100% on Sudoku with 6M
+  parameters, on a 100k/1k split from Park's one-million-game collection; clue
+  counts are not stated and no search-free baseline is reported, so it is not
+  comparable to the numbers here.
+- Kim, Shah, Kontonis, Kakade, Chen. *Train for the Worst, Plan for the Best:
+  Understanding Token Ordering in Masked Diffusions.* ICML 2025, PMLR
+  267:30749-30768. [arXiv:2502.06768](https://arxiv.org/abs/2502.06768) —
+  adaptive decoding order moves a pretrained MDM on Sudoku from under 7% to
+  about 90%, which is why this repository fixes one decoding setting in advance.
 - Drozdova et al. *Diffusion as a Training Curriculum for Timestep-Free Iterative
   Reasoning.* 2026. [arXiv:2609.01449](https://arxiv.org/abs/2609.01449)
 - Casado Noguerales et al. *Binary Discrete Diffusion: Candidate-Set Diffusion for
