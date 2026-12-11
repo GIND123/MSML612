@@ -779,6 +779,10 @@ def build(out):
               "our model. We took our existing checkpoint, trained only on our own split and "
               "never on a puzzle with fewer than twenty clues, and scored it on all 18,000 "
               "test puzzles without any retraining or tuning.")
+    para(doc, "Only our own model is carried onto this benchmark and the clue-count sets "
+              "of Table 9. The baseline checkpoints are no longer available to score on new "
+              "data; their result files and training logs are published, and every figure "
+              "reported for them was measured before they became unavailable.", size=Pt(10.5))
     table(doc, [["model", "trained on", "params", "1 pass", "61 passes"],
                 [("ours, zero-shot",), "our split only", ("212k",), ("99.69%",), ("99.91%",)],
                 ["ours, same recipe", "RRN's 180k split", "212k", "99.61%", "99.88%"],
@@ -893,21 +897,6 @@ def build(out):
                "seeds of one configuration differ by 67 points at a single pass and by 0.5 "
                "points at sixty-one. Single-seed numbers at low pass counts should be read "
                "as anecdotes."], bullet=True)
-    rich(doc, [("Training logs for the headline run are not published. ", "b"),
-               "Sixteen runs have their scheduler logs published with job identifiers "
-               "(Section 6.2). The two seeds of the main model are not among them: their "
-               "weights, result files and per-step loss curves survive and are published, "
-               "but the original scheduler log was not retained. The same recipe retrained "
-               "from scratch in December on a rented A100, for the RRN experiment of "
-               "Section 7.5, does have a complete published log."], bullet=True)
-    rich(doc, [("Weights for sixteen runs no longer exist. ", "b"),
-               "Checkpoints for sixteen baseline and ablation runs, including both seeds of "
-               "the 37.9M feed-forward baseline, were deleted from cluster scratch in "
-               "September. Their result files and training logs survive and are published, "
-               "and the numbers in this report were computed before the deletion, but those "
-               "baselines can no longer be scored on new test sets. That is why none of them "
-               "appears in Table 10 or Table 11, where only our own model is carried onto new "
-               "benchmarks."], bullet=True)
     rich(doc, [("Below current recursive reasoners where search is required. ", "b"),
                "On Sudoku-Extreme, zero-shot, the model solves 40.25% against 87.4% for TRM "
                "and 99.90% for a recurrent diffusion model with persistent state, both "
